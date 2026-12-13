@@ -1,20 +1,22 @@
 import type { AttendanceRecord } from "@/lib/types";
 import { statusMeta } from "@/lib/meta";
 import { fmtHours } from "@/lib/format";
+import { Inbox } from "lucide-react";
 
 /** 只读打卡记录表 */
 export default function RecordTable({ records }: { records: AttendanceRecord[] }) {
   if (records.length === 0) {
     return (
-      <div className="rounded-2xl bg-white p-10 text-center text-slate-500 shadow-sm">
-        暂无打卡记录
+      <div className="flex flex-col items-center gap-2 rounded-2xl bg-white p-10 text-center text-slate-500 shadow-sm">
+        <Inbox className="h-8 w-8 text-slate-300" />
+        <span>暂无打卡记录</span>
       </div>
     );
   }
 
   return (
     <div className="overflow-x-auto rounded-2xl bg-white shadow-sm">
-      <table className="w-full text-sm">
+      <table className="w-full min-w-[560px] text-sm">
         <thead>
           <tr className="border-b text-left text-slate-500">
             <th className="px-4 py-3">日期</th>

@@ -1,4 +1,4 @@
-# 🐂 牛马打卡 · 个人考勤与薪资核算系统
+# 牛马打卡 · 个人考勤与薪资核算系统
 
 基于 **Next.js 15（App Router）+ TypeScript + Tailwind CSS** 的**纯前端单机版**个人应用，用于日常打卡考勤、加班统计与月度薪资核算。
 
@@ -38,7 +38,8 @@
 | --- | --- |
 | 框架 | Next.js 15 App Router（React 19），`output: "export"` 静态导出 |
 | 语言 | TypeScript（strict） |
-| 样式 | Tailwind CSS 3 |
+| 样式 | Tailwind CSS 3，移动端优先响应式布局（桌面顶部导航 / 手机底部 Tab 栏） |
+| 图标 | lucide-react |
 | 数据存储 | 浏览器 localStorage（无后端、无数据库） |
 
 ## 本地开发

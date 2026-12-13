@@ -1,6 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import {
+  Save,
+  Download,
+  Upload,
+  Banknote,
+  Clock,
+  TrendingUp,
+  Receipt,
+  SlidersHorizontal,
+} from "lucide-react";
 import type { PayrollRules } from "@/lib/types";
 import { exportData, getRules, importData, saveRules } from "@/lib/store";
 
@@ -63,7 +73,7 @@ export default function SettingsForm() {
 
   return (
     <form onSubmit={submit} className="space-y-5">
-      <Section title="薪资标准">
+      <Section title="薪资标准" icon={Banknote}>
         <NumberField
           label="月基本工资（元）"
           value={rules.monthlyBaseSalary}
@@ -90,7 +100,7 @@ export default function SettingsForm() {
         />
       </Section>
 
-      <Section title="作息与考勤">
+      <Section title="作息与考勤" icon={Clock}>
         <TimeField
           label="上班时间"
           value={rules.workStartTime}
@@ -109,7 +119,7 @@ export default function SettingsForm() {
         />
       </Section>
 
-      <Section title="加班倍率">
+      <Section title="加班倍率" icon={TrendingUp}>
         <NumberField
           label="工作日加班倍率"
           value={rules.overtimeWeekdayRate}
@@ -130,7 +140,7 @@ export default function SettingsForm() {
         />
       </Section>
 
-      <Section title="扣款与奖金">
+      <Section title="扣款与奖金" icon={Receipt}>
         <NumberField
           label="每次迟到 / 早退扣款（元）"
           value={rules.lateDeductionPerTime}
@@ -151,13 +161,13 @@ export default function SettingsForm() {
         />
       </Section>
 
-      <Section title="其他">
+      <Section title="其他" icon={SlidersHorizontal}>
         <label className="text-sm">
           <span className="mb-1 block text-slate-500">货币符号</span>
           <input
             value={rules.currency}
             onChange={(e) => set("currency", e.target.value)}
-            className="w-32 rounded-md border border-slate-200 px-2 py-1.5"
+            className="w-full rounded-md border border-slate-200 px-2 py-2.5"
           />
         </label>
         <label className="text-sm sm:col-span-2">
@@ -169,30 +179,33 @@ export default function SettingsForm() {
             onChange={(e) => setHolidaysText(e.target.value)}
             rows={4}
             placeholder={"2026-01-01\n2026-05-01"}
-            className="w-full rounded-md border border-slate-200 px-2 py-1.5"
+            className="w-full rounded-md border border-slate-200 px-2 py-2.5"
           />
         </label>
       </Section>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <button
           type="submit"
-          className="rounded-lg bg-brand-600 px-6 py-2.5 font-medium text-white hover:bg-brand-700"
+          className="flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 py-2.5 font-medium text-white hover:bg-brand-700"
         >
+          <Save className="h-4 w-4" />
           保存规则
         </button>
         <button
           type="button"
           onClick={downloadBackup}
-          className="rounded-lg border border-slate-300 px-5 py-2.5 font-medium text-slate-700 hover:bg-slate-50"
+          className="flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-5 py-2.5 font-medium text-slate-700 hover:bg-slate-50"
         >
+          <Download className="h-4 w-4" />
           导出备份（JSON）
         </button>
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="rounded-lg border border-slate-300 px-5 py-2.5 font-medium text-slate-700 hover:bg-slate-50"
+          className="flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-5 py-2.5 font-medium text-slate-700 hover:bg-slate-50"
         >
+          <Upload className="h-4 w-4" />
           导入备份
         </button>
         <input ref={fileRef} type="file" accept="application/json" hidden onChange={onImportFile} />
@@ -206,10 +219,21 @@ export default function SettingsForm() {
   );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  icon: Icon,
+  children,
+}: {
+  title: string;
+  icon: React.ComponentType<{ className?: string }>;
+  children: React.ReactNode;
+}) {
   return (
-    <section className="rounded-2xl bg-white p-5 shadow-sm">
-      <h2 className="mb-4 font-semibold">{title}</h2>
+    <section className="rounded-2xl bg-white p-4 shadow-sm sm:p-5">
+      <h2 className="mb-4 flex items-center gap-2 font-semibold">
+        <Icon className="h-4 w-4 text-brand-600" />
+        {title}
+      </h2>
       <div className="grid gap-4 sm:grid-cols-2">{children}</div>
     </section>
   );
@@ -234,7 +258,7 @@ function NumberField({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full rounded-md border border-slate-200 px-2 py-1.5"
+        className="w-full rounded-md border border-slate-200 px-2 py-2.5"
       />
     </label>
   );
@@ -256,7 +280,7 @@ function TimeField({
         type="time"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-md border border-slate-200 px-2 py-1.5"
+        className="w-full rounded-md border border-slate-200 px-2 py-2.5"
       />
     </label>
   );
