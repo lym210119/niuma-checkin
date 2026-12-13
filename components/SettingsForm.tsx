@@ -1,43 +1,64 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PayrollRules } from "@/lib/types";
+import { exportData, getRules, importData, saveRules } from "@/lib/store";
 
-interface Props {
-  rules: PayrollRules;
-}
-
-export default function SettingsForm({ rules: initial }: Props) {
-  const [rules, setRules] = useState<PayrollRules>(initial);
-  const [holidaysText, setHolidaysText] = useState(initial.holidays.join("\n"));
-  const [saving, setSaving] = useState(false);
+export default function SettingsForm() {
+  const [rules, setRules] = useState<PayrollRules>(() => getRules());
+  const [holidaysText, setHolidaysText] = useState("");
   const [message, setMessage] = useState<{ type: "ok" | "error"; text: string } | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const r = getRules();
+    setRules(r);
+    setHolidaysText(r.holidays.join("\n"));
+  }, []);
 
   function set<K extends keyof PayrollRules>(key: K, value: PayrollRules[K]) {
     setRules((prev) => ({ ...prev, [key]: value }));
   }
 
-  async function submit(e: React.FormEvent) {
+  function submit(e: React.FormEvent) {
     e.preventDefault();
-    setSaving(true);
     setMessage(null);
     const holidays = holidaysText
       .split(/[\n,，]/)
       .map((s) => s.trim())
       .filter(Boolean);
-    const res = await fetch("/api/settings", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...rules, holidays }),
+    saveRules({ ...rules, holidays });
+    setMessage({ type: "ok", text: "规则已保存（仅存于本浏览器）" });
+  }
+
+  function downloadBackup() {
+    const blob = new Blob([JSON.stringify(exportData(), null, 2)], {
+      type: "application/json",
     });
-    const data = await res.json();
-    setSaving(false);
-    if (!res.ok) {
-      setMessage({ type: "error", text: data.error ?? "保存失败" });
-      return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `niuma-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  async function onImportFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setMessage(null);
+    try {
+      const text = await file.text();
+      importData(text);
+      const r = getRules();
+      setRules(r);
+      setHolidaysText(r.holidays.join("\n"));
+      setMessage({ type: "ok", text: "备份已导入" });
+    } catch {
+      setMessage({ type: "error", text: "导入失败：文件格式不正确" });
+    } finally {
+      e.target.value = "";
     }
-    setRules(data.rules);
-    setMessage({ type: "ok", text: "规则已保存" });
   }
 
   return (
@@ -153,14 +174,28 @@ export default function SettingsForm({ rules: initial }: Props) {
         </label>
       </Section>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <button
           type="submit"
-          disabled={saving}
-          className="rounded-lg bg-brand-600 px-6 py-2.5 font-medium text-white hover:bg-brand-700 disabled:opacity-50"
+          className="rounded-lg bg-brand-600 px-6 py-2.5 font-medium text-white hover:bg-brand-700"
         >
-          {saving ? "保存中…" : "保存规则"}
+          保存规则
         </button>
+        <button
+          type="button"
+          onClick={downloadBackup}
+          className="rounded-lg border border-slate-300 px-5 py-2.5 font-medium text-slate-700 hover:bg-slate-50"
+        >
+          导出备份（JSON）
+        </button>
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          className="rounded-lg border border-slate-300 px-5 py-2.5 font-medium text-slate-700 hover:bg-slate-50"
+        >
+          导入备份
+        </button>
+        <input ref={fileRef} type="file" accept="application/json" hidden onChange={onImportFile} />
         {message && (
           <span className={message.type === "ok" ? "text-green-600" : "text-red-600"}>
             {message.text}

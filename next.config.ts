@@ -1,8 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // 个人本地使用，关闭服务端打包时的遥测收集
   reactStrictMode: true,
+  // 纯前端单机版：构建为静态站点，产物输出到 out/，可部署到任意静态托管
+  output: "export",
 };
 
 export default nextConfig;

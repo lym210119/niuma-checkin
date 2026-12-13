@@ -2,7 +2,7 @@
   "name": "niuma-checkin",
   "version": "0.1.0",
   "private": true,
-  "description": "牛马打卡 · 个人考勤与薪资核算系统（Next.js 全栈）",
+  "description": "牛马打卡 · 个人考勤与薪资核算系统（Next.js 纯前端静态版，localStorage）",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

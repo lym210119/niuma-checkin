@@ -1,6 +1,8 @@
 # 🐂 牛马打卡 · 个人考勤与薪资核算系统
 
-基于 **Next.js 15（App Router）+ TypeScript + Tailwind CSS** 的全栈个人应用，用于日常打卡考勤、加班统计与月度薪资核算。
+基于 **Next.js 15（App Router）+ TypeScript + Tailwind CSS** 的**纯前端单机版**个人应用，用于日常打卡考勤、加班统计与月度薪资核算。
+
+数据保存在**当前浏览器**的 localStorage 中，无需服务器、无需数据库；构建产物为纯静态站点，可部署到任意免费静态托管。
 
 ## 主要功能
 
@@ -8,6 +10,7 @@
 - **考勤记录**：按月查看打卡明细，支持手动补录、修正上下班时间、填写备注、删除记录。
 - **薪资核算**：按月汇总出勤天数、各类工时与加班时长，自动计算加班费、全勤奖、缺勤 / 迟到扣款，给出应发与实发工资。
 - **规则设置**：基本工资、计薪天数、作息时间、加班倍率、迟到 / 缺勤扣款、全勤奖、固定扣除、法定节假日等均可配置。
+- **备份 / 恢复**：一键导出全部数据为 JSON 文件，也可从 JSON 备份导入恢复。
 
 ## 薪资核算口径
 
@@ -23,13 +26,12 @@
 
 | 层 | 选型 |
 | --- | --- |
-| 框架 | Next.js 15 App Router（React 19） |
+| 框架 | Next.js 15 App Router（React 19），`output: "export"` 静态导出 |
 | 语言 | TypeScript（strict） |
 | 样式 | Tailwind CSS 3 |
-| 数据存储 | 本地 JSON 文件（`data/`，不进入 Git） |
-| API | Next.js Route Handlers（`app/api/*`） |
+| 数据存储 | 浏览器 localStorage（无后端、无数据库） |
 
-## 快速开始
+## 本地开发
 
 ```bash
 # 安装依赖
@@ -38,35 +40,58 @@ npm install
 # 本地开发（默认 http://localhost:3000）
 npm run dev
 
-# 生产构建
+# 生产构建：产物输出到 out/ 目录
 npm run build
-npm run start
 ```
+
+## 部署方式
+
+构建完成后，`out/` 目录即为纯静态站点，任选一种免费方式发布：
+
+### 方案 1：Cloudflare Pages（推荐）
+1. `npm run build` 生成 `out/`。
+2. 登录 Cloudflare Pages，选择 **Direct Upload**，上传 `out/` 目录；或连接本仓库自动构建。
+3. 构建命令填 `npm run build`，输出目录填 `out`。
+
+### 方案 2：Vercel（静态）
+1. 导入本仓库，框架识别为 Next.js；本项目已开启静态导出。
+2. 直接部署即可，无需配置环境变量或数据库。
+
+### 方案 3：Gitee Pages
+1. 仓库需为**公开**（Gitee Pages 对私有仓库的支持以平台当前规则为准）。
+2. 上传静态文件到仓库后，在 Gitee 仓库「服务 → Gitee Pages」开启，目录指向 `out/`。
+
+### 方案 4：本机 / 内网静态托管
+用任意静态服务器托管 `out/` 即可，例如：
+
+```bash
+npx serve out
+```
+
+## 数据说明（重要）
+
+- 所有考勤与薪资数据仅保存在**当前浏览器**的 localStorage 中，不上传服务器、不进 Git。
+- **清除浏览器缓存 / 换浏览器 / 换设备会导致数据丢失**，请定期在「规则设置」页**导出备份 JSON**。
+- 换设备时：在旧设备导出 JSON → 新设备打开站点 → 导入备份即可恢复。
+- 当前为单人使用场景；若后续需要多人协作或云端持久化，可再将数据层替换为云数据库。
 
 ## 目录结构
 
 ```
 niuma-checkin/
 ├── app/
-│   ├── api/                # 后端 API 路由
-│   │   ├── attendance/     # 打卡记录：查询 / 新增 / 修改 / 删除
-│   │   ├── settings/       # 规则配置读写
-│   │   └── salary/         # 月度薪资核算
 │   ├── page.tsx            # 打卡首页
 │   ├── attendance/         # 考勤记录页
-│   ├── salary/             # 薪资核算页
+│   ├── salary/            # 薪资核算页
 │   └── settings/           # 规则设置页
 ├── components/             # 界面组件
-├── lib/                    # 领域逻辑：数据层、考勤推导、薪资核算、日期工具
-├── data/                   # 本地数据（settings.json / attendance.json，git 忽略）
-└── public/
+├── lib/
+│   ├── store.ts            # 浏览器 localStorage 数据层（含导出/导入）
+│   ├── attendance.ts       # 单日记录推导（纯函数）
+│   ├── payroll.ts         # 月度薪资核算（纯函数）
+│   ├── dates.ts / format.ts / meta.ts / types.ts / defaults.ts
+└── out/                    # 静态构建产物（git 忽略）
 ```
-
-## 数据说明
-
-- 所有数据保存在项目根目录 `data/` 下的 JSON 文件中，首次启动自动生成默认规则。
-- `data/` 已在 `.gitignore` 中忽略，考勤与薪资等个人敏感数据不会提交到仓库。
-- 当前为单人本地使用场景；如需多人协作，可将 `lib/db.ts` 的 JSON 存储替换为 PostgreSQL / SQLite 等数据库。
 
 ## 许可
 

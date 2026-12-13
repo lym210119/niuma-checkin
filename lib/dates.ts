@@ -13,6 +13,12 @@ export function todayKey(): string {
   return toDateKey(new Date());
 }
 
+/** 当前月份 YYYY-MM */
+export function currentMonthKey(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+}
+
 /** YYYY-MM-DD -> YYYY-MM */
 export function monthKeyOf(dateKey: string): string {
   return dateKey.slice(0, 7);

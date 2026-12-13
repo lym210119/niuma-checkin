@@ -1,21 +1,23 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import AttendanceManager from "@/components/AttendanceManager";
 import { getAllRecords } from "@/lib/store";
-import { recentMonths, todayKey } from "@/lib/dates";
+import { currentMonthKey } from "@/lib/dates";
 
 export default function AttendancePage() {
-  const month = todayKey().slice(0, 7);
-  const records = Object.values(getAllRecords())
-    .filter((r) => r.date.startsWith(month))
-    .sort((a, b) => a.date.localeCompare(b.date));
+  const [months, setMonths] = useState<string[]>([currentMonthKey()]);
+
+  useEffect(() => {
+    const set = new Set<string>(Object.values(getAllRecords()).map((r) => r.date.slice(0, 7)));
+    set.add(currentMonthKey());
+    setMonths(Array.from(set).sort().reverse());
+  }, []);
 
   return (
-    <div className="space-y-4">
-      <h1 className="text-xl font-bold">考勤记录</h1>
-      <AttendanceManager
-        initialRecords={records}
-        initialMonth={month}
-        months={recentMonths(12)}
-      />
+    <div>
+      <h1 className="mb-4 text-xl font-bold">考勤记录</h1>
+      <AttendanceManager initialMonth={months[0]} months={months} />
     </div>
   );
 }

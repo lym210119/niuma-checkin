@@ -1,55 +1,53 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import type { AttendanceRecord } from "@/lib/types";
+import {
+  deleteRecord,
+  getAllRecords,
+  saveRecordFromInput,
+} from "@/lib/store";
 import { statusMeta } from "@/lib/meta";
 import { todayKey } from "@/lib/dates";
 
 interface Props {
-  initialRecords: AttendanceRecord[];
   initialMonth: string;
   months: string[];
 }
 
-export default function AttendanceManager({ initialRecords, initialMonth, months }: Props) {
-  const router = useRouter();
+function recordsOfMonth(month: string): AttendanceRecord[] {
+  return Object.values(getAllRecords())
+    .filter((r) => r.date.startsWith(month))
+    .sort((a, b) => a.date.localeCompare(b.date));
+}
+
+export default function AttendanceManager({ initialMonth, months }: Props) {
   const [month, setMonth] = useState(initialMonth);
-  const [records, setRecords] = useState<AttendanceRecord[]>(initialRecords);
-  const [loading, setLoading] = useState(false);
+  const [records, setRecords] = useState<AttendanceRecord[]>([]);
   const [showAdd, setShowAdd] = useState(false);
 
-  async function changeMonth(m: string) {
-    setMonth(m);
-    setLoading(true);
-    const res = await fetch(`/api/attendance?month=${m}`);
-    const data = await res.json();
-    setRecords(data.records);
-    setLoading(false);
+  useEffect(() => {
+    setRecords(recordsOfMonth(month));
+  }, [month]);
+
+  function refresh() {
+    setRecords(recordsOfMonth(month));
   }
 
-  async function saveRecord(updated: AttendanceRecord) {
-    const res = await fetch(`/api/attendance/${updated.date}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        checkIn: updated.checkIn || null,
-        checkOut: updated.checkOut || null,
-        note: updated.note,
-      }),
+  function saveRecord(updated: AttendanceRecord) {
+    const record = saveRecordFromInput({
+      date: updated.date,
+      checkIn: updated.checkIn,
+      checkOut: updated.checkOut,
+      note: updated.note,
     });
-    const data = await res.json();
-    if (res.ok) {
-      setRecords((prev) => prev.map((x) => (x.date === updated.date ? data.record : x)));
-      router.refresh();
-    }
+    setRecords((prev) => prev.map((x) => (x.date === updated.date ? record : x)));
   }
 
-  async function removeRecord(date: string) {
+  function removeRecord(date: string) {
     if (!confirm(`确认删除 ${date} 的打卡记录？`)) return;
-    await fetch(`/api/attendance/${date}`, { method: "DELETE" });
-    setRecords((prev) => prev.filter((x) => x.date !== date));
-    router.refresh();
+    deleteRecord(date);
+    refresh();
   }
 
   return (
@@ -57,7 +55,7 @@ export default function AttendanceManager({ initialRecords, initialMonth, months
       <div className="flex flex-wrap items-center justify-between gap-3">
         <select
           value={month}
-          onChange={(e) => changeMonth(e.target.value)}
+          onChange={(e) => setMonth(e.target.value)}
           className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
         >
           {months.map((m) => (
@@ -74,21 +72,14 @@ export default function AttendanceManager({ initialRecords, initialMonth, months
 
       {showAdd && (
         <AddForm
-          onAdded={(record) => {
-            setRecords((prev) => {
-              const next = prev.filter((x) => x.date !== record.date);
-              next.push(record);
-              return next.sort((a, b) => a.date.localeCompare(b.date));
-            });
+          onAdded={() => {
+            refresh();
             setShowAdd(false);
-            router.refresh();
           }}
         />
       )}
 
-      {loading ? (
-        <div className="rounded-2xl bg-white p-10 text-center text-slate-500 shadow-sm">加载中…</div>
-      ) : records.length === 0 ? (
+      {records.length === 0 ? (
         <div className="rounded-2xl bg-white p-10 text-center text-slate-500 shadow-sm">
           本月暂无打卡记录
         </div>
@@ -144,7 +135,7 @@ function EditableRow({
 
   async function handleSave() {
     setSaving(true);
-    await onSave({ ...record, checkIn: checkIn || null, checkOut: checkOut || null, note });
+    onSave({ ...record, checkIn: checkIn || null, checkOut: checkOut || null, note });
     setSaving(false);
   }
 
@@ -199,7 +190,7 @@ function EditableRow({
   );
 }
 
-function AddForm({ onAdded }: { onAdded: (r: AttendanceRecord) => void }) {
+function AddForm({ onAdded }: { onAdded: () => void }) {
   const [date, setDate] = useState(todayKey());
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
@@ -207,22 +198,18 @@ function AddForm({ onAdded }: { onAdded: (r: AttendanceRecord) => void }) {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  async function submit(e: React.FormEvent) {
+  function submit(e: React.FormEvent) {
     e.preventDefault();
     setSaving(true);
     setError(null);
-    const res = await fetch("/api/attendance", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ date, checkIn: checkIn || null, checkOut: checkOut || null, note }),
-    });
-    const data = await res.json();
-    setSaving(false);
-    if (!res.ok) {
-      setError(data.error ?? "保存失败");
-      return;
+    try {
+      saveRecordFromInput({ date, checkIn: checkIn || null, checkOut: checkOut || null, note });
+      onAdded();
+    } catch {
+      setError("保存失败");
+    } finally {
+      setSaving(false);
     }
-    onAdded(data.record);
   }
 
   return (

@@ -1,48 +1,43 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import type { AttendanceRecord, PayrollRules } from "@/lib/types";
+import { getRecord, getRules, saveRecordFromInput } from "@/lib/store";
 import { nowHHmm, todayKey } from "@/lib/dates";
 import { statusMeta } from "@/lib/meta";
 
 interface Props {
-  record: AttendanceRecord | null;
-  rules: PayrollRules;
+  onChanged?: () => void;
 }
 
-export default function ClockInPanel({ record, rules }: Props) {
-  const router = useRouter();
-  const [current, setCurrent] = useState<AttendanceRecord | null>(record);
-  const [time, setTime] = useState(nowHHmm());
+export default function ClockInPanel({ onChanged }: Props) {
+  const [rules, setRules] = useState<PayrollRules>(() => getRules());
+  const [current, setCurrent] = useState<AttendanceRecord | null>(null);
+  const [time, setTime] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    setRules(getRules());
+    setCurrent(getRecord(todayKey()));
+    setTime(nowHHmm());
     const timer = setInterval(() => setTime(nowHHmm()), 15_000);
     return () => clearInterval(timer);
   }, []);
 
-  async function punch(field: "checkIn" | "checkOut") {
+  function punch(field: "checkIn" | "checkOut") {
     setSaving(true);
     setError(null);
-    const payload = {
-      date: todayKey(),
-      checkIn: current?.checkIn ?? null,
-      checkOut: current?.checkOut ?? null,
-      note: current?.note ?? "",
-      [field]: nowHHmm(),
-    };
     try {
-      const res = await fetch("/api/attendance", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+      const record = saveRecordFromInput({
+        date: todayKey(),
+        checkIn: current?.checkIn ?? null,
+        checkOut: current?.checkOut ?? null,
+        note: current?.note ?? "",
+        [field]: nowHHmm(),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "打卡失败");
-      setCurrent(data.record);
-      router.refresh();
+      setCurrent(record);
+      onChanged?.();
     } catch (e) {
       setError(e instanceof Error ? e.message : "打卡失败");
     } finally {
