@@ -1,0 +1,4 @@
+# Netlify 构建配置：Next.js 静态导出
+[build]
+  command = "npm run build"
+  publish = "out"
