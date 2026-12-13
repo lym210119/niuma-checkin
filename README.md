@@ -6,9 +6,13 @@
 
 ## 当前线上部署
 
-- 地址：https://clinquant-alpaca-c9cae1.netlify.app
-- 平台：Netlify（Netlify Drop 直传静态产物，已认领为账号下的永久站点）
-- 更新方式：本地重新 `npm run build` 后，把 `out/` 目录（或打包的 zip）再次拖到 Netlify Drop / 该项目的 Deploys 页面即可。Gitee 仓库未与 Netlify 自动联动。
+- 地址：https://niuma-checkin.netlify.app
+- 平台：Netlify，已关联 GitHub 仓库连续部署（auto publishing 开启，生产分支 `master`）。
+- 代码仓库：
+  - GitHub（Netlify 联动源，公开）：https://github.com/lym210119/niuma-checkin
+  - Gitee（私有备份）：https://gitee.com/style65/niuma-checkin
+- **自动联动**：向 GitHub `master` 推送代码后，Netlify 自动 `npm run build` 并发布 `out/` 目录，无需手动上传。Gitee 作为国内备份，与 GitHub 双推即可。
+- 本地构建：`npm run build`，产物在 `out/`。
 
 ## 主要功能
 
@@ -50,29 +54,20 @@ npm run dev
 npm run build
 ```
 
-## 部署方式
+## 部署与更新
 
-构建完成后，`out/` 目录即为纯静态站点，任选一种免费方式发布：
+当前已通过 **Netlify + GitHub** 连续部署：
 
-### 方案 1：Cloudflare Pages（推荐）
-1. `npm run build` 生成 `out/`。
-2. 登录 Cloudflare Pages，选择 **Direct Upload**，上传 `out/` 目录；或连接本仓库自动构建。
-3. 构建命令填 `npm run build`，输出目录填 `out`。
-
-### 方案 2：Vercel（静态）
-1. 导入本仓库，框架识别为 Next.js；本项目已开启静态导出。
-2. 直接部署即可，无需配置环境变量或数据库。
-
-### 方案 3：Gitee Pages
-1. 仓库需为**公开**（Gitee Pages 对私有仓库的支持以平台当前规则为准）。
-2. 上传静态文件到仓库后，在 Gitee 仓库「服务 → Gitee Pages」开启，目录指向 `out/`。
-
-### 方案 4：本机 / 内网静态托管
-用任意静态服务器托管 `out/` 即可，例如：
+- 推送代码到 GitHub `master` → Netlify 自动执行 `npm run build` → 发布 `out/` 目录。
+- 构建命令、发布目录由 `netlify.toml` 声明，无需在控制台手动配置。
+- 本地双推备份：
 
 ```bash
-npx serve out
+git push origin master    # Gitee 备份
+git push github master    # GitHub 联动源，触发自动部署
 ```
+
+其他可选静态托管（Cloudflare Pages / Vercel / 本机 `npx serve out`）同样上传 `out/` 即可。
 
 ## 数据说明（重要）
 
