@@ -1,0 +1,25 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+
+# data (本地考勤与薪资数据，不入库)
+/data/*.json
+
+# env
+.env*.local
+.env
+
+# logs
+*.log
+npm-debug.log*
+
+# os
+.DS_Store
+.idea/
+.vscode/
