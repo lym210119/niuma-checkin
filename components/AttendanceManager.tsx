@@ -59,7 +59,7 @@ export default function AttendanceManager({ initialMonth, months }: Props) {
           <select
             value={month}
             onChange={(e) => setMonth(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm sm:w-auto"
+            className="input w-full pl-9 sm:w-auto"
           >
             {months.map((m) => (
               <option key={m} value={m}>{m}</option>
@@ -68,7 +68,7 @@ export default function AttendanceManager({ initialMonth, months }: Props) {
         </div>
         <button
           onClick={() => setShowAdd((v) => !v)}
-          className="flex items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 sm:w-auto"
+          className="btn-primary sm:w-auto"
         >
           <Plus className="h-4 w-4" />
           {showAdd ? "收起补录" : "补录记录"}
@@ -85,21 +85,26 @@ export default function AttendanceManager({ initialMonth, months }: Props) {
       )}
 
       {records.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-2xl bg-white p-10 text-center text-slate-500 shadow-sm">
-          <Inbox className="h-8 w-8 text-slate-300" />
-          <span>本月暂无打卡记录</span>
+        <div className="card flex flex-col items-center gap-3 p-10 text-center">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+            <Inbox className="h-6 w-6" />
+          </span>
+          <div>
+            <p className="font-medium text-slate-700">本月暂无打卡记录</p>
+            <p className="mt-0.5 text-sm text-slate-400">可点击「补录记录」手动添加</p>
+          </div>
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-2xl bg-white shadow-sm">
+        <div className="card overflow-x-auto">
           <table className="w-full min-w-[620px] text-sm">
             <thead>
-              <tr className="border-b text-left text-slate-500">
-                <th className="px-4 py-3">日期</th>
-                <th className="px-4 py-3">上班</th>
-                <th className="px-4 py-3">下班</th>
-                <th className="px-4 py-3">状态</th>
-                <th className="px-4 py-3">备注</th>
-                <th className="px-4 py-3 text-right">操作</th>
+              <tr className="border-b border-slate-100 bg-slate-50/60">
+                <th className="th">日期</th>
+                <th className="th">上班</th>
+                <th className="th">下班</th>
+                <th className="th">状态</th>
+                <th className="th">备注</th>
+                <th className="th text-right">操作</th>
               </tr>
             </thead>
             <tbody>
@@ -146,49 +151,46 @@ function EditableRow({
   }
 
   return (
-    <tr className="border-b last:border-0">
-      <td className="px-4 py-3 tabular-nums">{record.date}</td>
-      <td className="px-4 py-3">
+    <tr className="border-b border-slate-100 last:border-0">
+      <td className="td tabular-nums">{record.date}</td>
+      <td className="td">
         <input
           type="time"
           value={checkIn}
           onChange={(e) => setCheckIn(e.target.value)}
-          className="w-full rounded-md border border-slate-200 px-2 py-1.5 tabular-nums"
+          className="input py-1.5 tabular-nums"
         />
       </td>
-      <td className="px-4 py-3">
+      <td className="td">
         <input
           type="time"
           value={checkOut}
           onChange={(e) => setCheckOut(e.target.value)}
-          className="w-full rounded-md border border-slate-200 px-2 py-1.5 tabular-nums"
+          className="input py-1.5 tabular-nums"
         />
       </td>
-      <td className="px-4 py-3">
-        <span className={`rounded-full px-2.5 py-0.5 text-xs ${meta.className}`}>{meta.label}</span>
+      <td className="td">
+        <span className={`chip ${meta.className}`}>{meta.label}</span>
       </td>
-      <td className="px-4 py-3">
+      <td className="td">
         <input
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="备注"
-          className="w-full min-w-[7rem] rounded-md border border-slate-200 px-2 py-1.5 text-sm"
+          className="input min-w-[7rem] py-1.5 text-sm"
         />
       </td>
-      <td className="px-4 py-3">
+      <td className="td">
         <div className="flex justify-end gap-2">
           <button
             onClick={handleSave}
             disabled={!dirty || saving}
-            className="flex items-center gap-1 rounded-md bg-brand-50 px-3 py-1.5 text-xs text-brand-700 hover:bg-brand-100 disabled:opacity-40"
+            className="btn-soft"
           >
             <Save className="h-3.5 w-3.5" />
             保存
           </button>
-          <button
-            onClick={() => onDelete(record.date)}
-            className="flex items-center gap-1 rounded-md bg-red-50 px-3 py-1.5 text-xs text-red-600 hover:bg-red-100"
-          >
+          <button onClick={() => onDelete(record.date)} className="btn-danger">
             <Trash2 className="h-3.5 w-3.5" />
             删除
           </button>
@@ -221,52 +223,45 @@ function AddForm({ onAdded }: { onAdded: () => void }) {
   }
 
   return (
-    <form
-      onSubmit={submit}
-      className="grid grid-cols-1 gap-3 rounded-2xl bg-white p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-5"
-    >
+    <form onSubmit={submit} className="card grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-5">
       <label className="text-sm">
-        <span className="mb-1 block text-slate-500">日期</span>
+        <span className="field-label">日期</span>
         <input
           type="date"
           required
           value={date}
           onChange={(e) => setDate(e.target.value)}
-          className="w-full rounded-md border border-slate-200 px-2 py-1.5"
+          className="input"
         />
       </label>
       <label className="text-sm">
-        <span className="mb-1 block text-slate-500">上班</span>
+        <span className="field-label">上班</span>
         <input
           type="time"
           value={checkIn}
           onChange={(e) => setCheckIn(e.target.value)}
-          className="w-full rounded-md border border-slate-200 px-2 py-1.5"
+          className="input"
         />
       </label>
       <label className="text-sm">
-        <span className="mb-1 block text-slate-500">下班</span>
+        <span className="field-label">下班</span>
         <input
           type="time"
           value={checkOut}
           onChange={(e) => setCheckOut(e.target.value)}
-          className="w-full rounded-md border border-slate-200 px-2 py-1.5"
+          className="input"
         />
       </label>
       <label className="text-sm">
-        <span className="mb-1 block text-slate-500">备注</span>
+        <span className="field-label">备注</span>
         <input
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          className="w-full rounded-md border border-slate-200 px-2 py-1.5"
+          className="input"
         />
       </label>
       <div className="flex items-end">
-        <button
-          type="submit"
-          disabled={saving}
-          className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700 disabled:opacity-50"
-        >
+        <button type="submit" disabled={saving} className="btn-primary w-full">
           <Save className="h-4 w-4" />
           {saving ? "保存中" : "保存记录"}
         </button>

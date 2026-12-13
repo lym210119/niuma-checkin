@@ -14,6 +14,14 @@ import {
 import type { PayrollRules } from "@/lib/types";
 import { exportData, getRules, importData, saveRules } from "@/lib/store";
 
+const tone = {
+  brand: "bg-brand-50 text-brand-600",
+  sky: "bg-sky-50 text-sky-600",
+  violet: "bg-violet-50 text-violet-600",
+  rose: "bg-rose-50 text-rose-600",
+  slate: "bg-slate-100 text-slate-600",
+};
+
 export default function SettingsForm() {
   const [rules, setRules] = useState<PayrollRules>(() => getRules());
   const [holidaysText, setHolidaysText] = useState("");
@@ -73,7 +81,7 @@ export default function SettingsForm() {
 
   return (
     <form onSubmit={submit} className="space-y-5">
-      <Section title="薪资标准" icon={Banknote}>
+      <Section title="薪资标准" icon={Banknote} tone={tone.brand}>
         <NumberField
           label="月基本工资（元）"
           value={rules.monthlyBaseSalary}
@@ -100,7 +108,7 @@ export default function SettingsForm() {
         />
       </Section>
 
-      <Section title="作息与考勤" icon={Clock}>
+      <Section title="作息与考勤" icon={Clock} tone={tone.sky}>
         <TimeField
           label="上班时间"
           value={rules.workStartTime}
@@ -119,7 +127,7 @@ export default function SettingsForm() {
         />
       </Section>
 
-      <Section title="加班倍率" icon={TrendingUp}>
+      <Section title="加班倍率" icon={TrendingUp} tone={tone.violet}>
         <NumberField
           label="工作日加班倍率"
           value={rules.overtimeWeekdayRate}
@@ -140,7 +148,7 @@ export default function SettingsForm() {
         />
       </Section>
 
-      <Section title="扣款与奖金" icon={Receipt}>
+      <Section title="扣款与奖金" icon={Receipt} tone={tone.rose}>
         <NumberField
           label="每次迟到 / 早退扣款（元）"
           value={rules.lateDeductionPerTime}
@@ -161,56 +169,43 @@ export default function SettingsForm() {
         />
       </Section>
 
-      <Section title="其他" icon={SlidersHorizontal}>
+      <Section title="其他" icon={SlidersHorizontal} tone={tone.slate}>
         <label className="text-sm">
-          <span className="mb-1 block text-slate-500">货币符号</span>
+          <span className="field-label">货币符号</span>
           <input
             value={rules.currency}
             onChange={(e) => set("currency", e.target.value)}
-            className="w-full rounded-md border border-slate-200 px-2 py-2.5"
+            className="input"
           />
         </label>
         <label className="text-sm sm:col-span-2">
-          <span className="mb-1 block text-slate-500">
-            法定节假日（每行一个，YYYY-MM-DD）
-          </span>
+          <span className="field-label">法定节假日（每行一个，YYYY-MM-DD）</span>
           <textarea
             value={holidaysText}
             onChange={(e) => setHolidaysText(e.target.value)}
             rows={4}
             placeholder={"2026-01-01\n2026-05-01"}
-            className="w-full rounded-md border border-slate-200 px-2 py-2.5"
+            className="input resize-y"
           />
         </label>
       </Section>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-        <button
-          type="submit"
-          className="flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-6 py-2.5 font-medium text-white hover:bg-brand-700"
-        >
+        <button type="submit" className="btn-primary">
           <Save className="h-4 w-4" />
           保存规则
         </button>
-        <button
-          type="button"
-          onClick={downloadBackup}
-          className="flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-5 py-2.5 font-medium text-slate-700 hover:bg-slate-50"
-        >
+        <button type="button" onClick={downloadBackup} className="btn-secondary">
           <Download className="h-4 w-4" />
           导出备份（JSON）
         </button>
-        <button
-          type="button"
-          onClick={() => fileRef.current?.click()}
-          className="flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-5 py-2.5 font-medium text-slate-700 hover:bg-slate-50"
-        >
+        <button type="button" onClick={() => fileRef.current?.click()} className="btn-secondary">
           <Upload className="h-4 w-4" />
           导入备份
         </button>
         <input ref={fileRef} type="file" accept="application/json" hidden onChange={onImportFile} />
         {message && (
-          <span className={message.type === "ok" ? "text-green-600" : "text-red-600"}>
+          <span className={`text-sm ${message.type === "ok" ? "text-emerald-600" : "text-red-600"}`}>
             {message.text}
           </span>
         )}
@@ -222,16 +217,20 @@ export default function SettingsForm() {
 function Section({
   title,
   icon: Icon,
+  tone,
   children,
 }: {
   title: string;
   icon: React.ComponentType<{ className?: string }>;
+  tone: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl bg-white p-4 shadow-sm sm:p-5">
-      <h2 className="mb-4 flex items-center gap-2 font-semibold">
-        <Icon className="h-4 w-4 text-brand-600" />
+    <section className="card p-4 sm:p-5">
+      <h2 className="mb-4 flex items-center gap-2.5 font-semibold tracking-tight">
+        <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${tone}`}>
+          <Icon className="h-4 w-4" />
+        </span>
         {title}
       </h2>
       <div className="grid gap-4 sm:grid-cols-2">{children}</div>
@@ -252,13 +251,13 @@ function NumberField({
 }) {
   return (
     <label className="text-sm">
-      <span className="mb-1 block text-slate-500">{label}</span>
+      <span className="field-label">{label}</span>
       <input
         type="number"
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full rounded-md border border-slate-200 px-2 py-2.5"
+        className="input"
       />
     </label>
   );
@@ -275,12 +274,12 @@ function TimeField({
 }) {
   return (
     <label className="text-sm">
-      <span className="mb-1 block text-slate-500">{label}</span>
+      <span className="field-label">{label}</span>
       <input
         type="time"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-md border border-slate-200 px-2 py-2.5"
+        className="input"
       />
     </label>
   );

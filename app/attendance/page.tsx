@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ClipboardList } from "lucide-react";
 import AttendanceManager from "@/components/AttendanceManager";
+import PageHeader from "@/components/PageHeader";
 import { getAllRecords } from "@/lib/store";
 import { currentMonthKey } from "@/lib/dates";
 
@@ -16,7 +18,7 @@ export default function AttendancePage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-xl font-bold">考勤记录</h1>
+      <PageHeader icon={ClipboardList} title="考勤记录" subtitle="按月查看与维护每日打卡明细" />
       <AttendanceManager initialMonth={months[0]} months={months} />
     </div>
   );

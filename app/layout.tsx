@@ -20,9 +20,16 @@ export default function RootLayout({
 }) {
   return (
     <html lang="zh-CN">
-      <body className="min-h-screen bg-slate-50 text-slate-900">
+      <body className="min-h-screen text-slate-900">
+        {/* 氛围背景 */}
+        <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-b from-[#eef3ff] via-[#f5f7fc] to-[#f7f8fc]" />
+          <div className="absolute -top-24 -left-24 h-80 w-80 rounded-full bg-brand-300/25 blur-3xl" />
+          <div className="absolute -top-16 right-[-6rem] h-72 w-72 rounded-full bg-indigo-300/25 blur-3xl" />
+          <div className="absolute bottom-[-8rem] left-1/3 h-72 w-72 rounded-full bg-violet-200/30 blur-3xl" />
+        </div>
         <NavBar />
-        <main className="mx-auto w-full max-w-5xl px-3 pb-24 pt-4 sm:px-4 sm:pb-6 sm:pt-6">
+        <main className="mx-auto w-full max-w-5xl px-3 pb-24 pt-5 sm:px-6 sm:pb-10 sm:pt-8">
           {children}
         </main>
       </body>
