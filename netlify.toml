@@ -2,3 +2,15 @@
 [build]
   command = "npm run build"
   publish = "out"
+
+# HTML 每次校验，避免部署后浏览器缓存旧页面、引用已失效的 JS 分片
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+  Cache-Control = "public, max-age=0, must-revalidate"
+
+# 带内容哈希的静态资源可长期强缓存
+[[headers]]
+  for = "/_next/static/*"
+  [headers.values]
+  Cache-Control = "public, max-age=31536000, immutable"
