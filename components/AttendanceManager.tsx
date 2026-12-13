@@ -8,7 +8,7 @@ import {
   getAllRecords,
   saveRecordFromInput,
 } from "@/lib/store";
-import { statusMeta } from "@/lib/meta";
+import { safeStatusMeta } from "@/lib/meta";
 import { todayKey } from "@/lib/dates";
 
 interface Props {
@@ -138,7 +138,7 @@ function EditableRow({
   const [note, setNote] = useState(record.note);
   const [saving, setSaving] = useState(false);
 
-  const meta = statusMeta[record.status];
+  const meta = safeStatusMeta(record.status);
   const dirty =
     checkIn !== (record.checkIn ?? "") ||
     checkOut !== (record.checkOut ?? "") ||

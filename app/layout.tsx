@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import NavBar from "@/components/NavBar";
+import ErrorBoundary from "@/components/ErrorBoundary";
 
 export const metadata: Metadata = {
   title: "牛马打卡 · 个人考勤与薪资核算",
@@ -28,10 +29,12 @@ export default function RootLayout({
           <div className="absolute -top-16 right-[-6rem] h-72 w-72 rounded-full bg-indigo-300/25 blur-3xl" />
           <div className="absolute bottom-[-8rem] left-1/3 h-72 w-72 rounded-full bg-violet-200/30 blur-3xl" />
         </div>
-        <NavBar />
-        <main className="mx-auto w-full max-w-5xl px-3 pb-24 pt-5 sm:px-6 sm:pb-10 sm:pt-8">
-          {children}
-        </main>
+        <ErrorBoundary>
+          <NavBar />
+          <main className="mx-auto w-full max-w-5xl px-3 pb-24 pt-5 sm:px-6 sm:pb-10 sm:pt-8">
+            {children}
+          </main>
+        </ErrorBoundary>
       </body>
     </html>
   );

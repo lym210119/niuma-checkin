@@ -11,7 +11,7 @@ import {
 import type { AttendanceRecord, PayrollRules, AttendanceStatus } from "@/lib/types";
 import { getRecord, getRules, saveRecordFromInput } from "@/lib/store";
 import { nowHHmm, todayKey } from "@/lib/dates";
-import { statusMeta } from "@/lib/meta";
+import { safeStatusMeta } from "@/lib/meta";
 
 interface Props {
   onChanged?: () => void;
@@ -61,7 +61,7 @@ export default function ClockInPanel({ onChanged }: Props) {
     }
   }
 
-  const meta = current ? statusMeta[current.status] : null;
+  const meta = current ? safeStatusMeta(current.status) : null;
 
   return (
     <section className="relative overflow-hidden rounded-4xl bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white shadow-glow">
@@ -95,7 +95,7 @@ export default function ClockInPanel({ onChanged }: Props) {
 
         {meta && current && (
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/10 px-3 py-1 text-sm">
-            <span className={`h-1.5 w-1.5 rounded-full ${dotByStatus[current.status]}`} />
+            <span className={`h-1.5 w-1.5 rounded-full ${dotByStatus[current.status] ?? "bg-slate-400"}`} />
             {meta.label}
           </span>
         )}

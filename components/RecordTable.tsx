@@ -1,5 +1,5 @@
 import type { AttendanceRecord } from "@/lib/types";
-import { statusMeta } from "@/lib/meta";
+import { safeStatusMeta } from "@/lib/meta";
 import { fmtHours } from "@/lib/format";
 import { Inbox } from "lucide-react";
 
@@ -35,7 +35,7 @@ export default function RecordTable({ records }: { records: AttendanceRecord[] }
         </thead>
         <tbody>
           {records.map((r) => {
-            const meta = statusMeta[r.status];
+            const meta = safeStatusMeta(r.status);
             return (
               <tr key={r.date} className="border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50/60">
                 <td className="td tabular-nums">{r.date}</td>

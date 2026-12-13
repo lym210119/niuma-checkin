@@ -12,3 +12,8 @@ export const statusMeta: Record<
   rest: { label: "休息", className: "bg-slate-100 text-slate-600 ring-1 ring-slate-200" },
   holiday: { label: "节假日", className: "bg-violet-50 text-violet-700 ring-1 ring-violet-100" },
 };
+
+/** 状态查表，未知状态回退到「休息」，避免渲染时取到 undefined */
+export function safeStatusMeta(status: string): { label: string; className: string } {
+  return statusMeta[status as AttendanceStatus] ?? statusMeta.rest;
+}
