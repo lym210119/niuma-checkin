@@ -4,6 +4,12 @@
 
 数据保存在**当前浏览器**的 localStorage 中，无需服务器、无需数据库；构建产物为纯静态站点，可部署到任意免费静态托管。
 
+## 当前线上部署
+
+- 地址：https://clinquant-alpaca-c9cae1.netlify.app
+- 平台：Netlify（Netlify Drop 直传静态产物，已认领为账号下的永久站点）
+- 更新方式：本地重新 `npm run build` 后，把 `out/` 目录（或打包的 zip）再次拖到 Netlify Drop / 该项目的 Deploys 页面即可。Gitee 仓库未与 Netlify 自动联动。
+
 ## 主要功能
 
 - **打卡首页**：上班 / 下班一键打卡，实时展示今日状态（正常、迟到、早退、缺勤、休息、节假日）。

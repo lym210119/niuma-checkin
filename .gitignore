@@ -8,6 +8,9 @@
 /out/
 next-env.d.ts
 
+# 部署打包产物
+/*.zip
+
 # env
 .env*.local
 .env
