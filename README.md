@@ -81,7 +81,7 @@ pnpm build            # 前端静态产物 dist/frontend + API 构建检查 dist
 | `DATABASE_URL` | Postgres 连接串（本地 Docker 或 Neon） |
 | `BETTER_AUTH_SECRET` | Better Auth 会话签名密钥（切勿提交） |
 | `BETTER_AUTH_URL` | 后端对外 origin，例如 `https://niuma-checkin-api.xxx.workers.dev` |
-| `FRONTEND_ORIGIN` | 前端 origin，用于 CORS 与 Better Auth `trustedOrigins` |
+| `FRONTEND_ORIGIN` | 前端 origin，多个用逗号分隔；用于 CORS 与 Better Auth `trustedOrigins` |
 | `PORT` | Node 后端端口，默认 3000 |
 | `VITE_API_BASE_URL` | 前端构建时注入的后端 API origin |
 

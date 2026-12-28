@@ -7,8 +7,8 @@ export interface AppConfig {
   betterAuthSecret: string;
   /** Better Auth 服务地址（后端对外 origin，例如 https://api.example.com） */
   betterAuthUrl: string;
-  /** 前端 origin，用于 CORS 与 Better Auth trustedOrigins */
-  frontendOrigin: string;
+  /** 前端 origin 列表，用于 CORS 与 Better Auth trustedOrigins */
+  frontendOrigins: string[];
   /** Node 服务端口（Workers 入口不使用） */
   port: number;
 }
@@ -28,11 +28,18 @@ export function readConfig(env: AppEnvVars): AppConfig {
   if (missing.length > 0) {
     throw new Error(`缺少环境变量：${missing.join(", ")}`);
   }
+  const frontendOrigins = env
+    .FRONTEND_ORIGIN!.split(",")
+    .map((origin) => origin.trim().replace(/\/$/, ""))
+    .filter(Boolean);
+  if (frontendOrigins.length === 0) {
+    throw new Error("缺少环境变量：FRONTEND_ORIGIN");
+  }
   return {
     databaseUrl: env.DATABASE_URL!,
     betterAuthSecret: env.BETTER_AUTH_SECRET!,
     betterAuthUrl: env.BETTER_AUTH_URL!.replace(/\/$/, ""),
-    frontendOrigin: env.FRONTEND_ORIGIN!.replace(/\/$/, ""),
+    frontendOrigins,
     port: Number(env.PORT ?? 3000),
   };
 }

@@ -14,8 +14,8 @@ import type { AppEnv } from "./app-env";
 export interface CreateAppOptions {
   db: AppDatabase;
   auth: AuthAdapter;
-  /** 允许跨域访问 API 的前端 origin（Credentials 模式不允许通配符） */
-  frontendOrigin: string;
+  /** 允许跨域访问 API 的前端 origin 列表（Credentials 模式不允许通配符） */
+  frontendOrigins: string[];
 }
 
 /**
@@ -23,14 +23,14 @@ export interface CreateAppOptions {
  * - Cloudflare Workers：src/worker.ts `export default { fetch }`
  * - Node.js：src/server.ts 通过 @hono/node-server 启动
  */
-export function createApp({ db, auth, frontendOrigin }: CreateAppOptions) {
+export function createApp({ db, auth, frontendOrigins }: CreateAppOptions) {
   const app = new Hono<AppEnv>();
 
   // CORS 必须放在最前面，并允许跨域携带会话 cookie
   app.use(
     "/api/*",
     cors({
-      origin: frontendOrigin,
+      origin: (origin) => (frontendOrigins.includes(origin) ? origin : undefined),
       allowMethods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
       allowHeaders: ["Content-Type"],
       credentials: true,

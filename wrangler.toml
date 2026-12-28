@@ -13,4 +13,4 @@ routes = [
 # 非密钥变量；密钥（DATABASE_URL、BETTER_AUTH_SECRET）用 `npx wrangler secret put` 设置
 [vars]
 BETTER_AUTH_URL = "https://api.niuma.65style.eu.org"
-FRONTEND_ORIGIN = "https://niuma.65style.eu.org"
+FRONTEND_ORIGIN = "https://niuma.65style.eu.org,https://niuma-checkin.pages.dev"

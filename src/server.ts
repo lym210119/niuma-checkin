@@ -14,12 +14,12 @@ const auth = createBetterAuth({
   db: database.db,
   secret: config.betterAuthSecret,
   baseURL: config.betterAuthUrl,
-  trustedOrigins: [config.frontendOrigin],
+  trustedOrigins: config.frontendOrigins,
 });
 const app = createApp({
   db: database.db,
   auth,
-  frontendOrigin: config.frontendOrigin,
+  frontendOrigins: config.frontendOrigins,
 });
 
 serve({ fetch: app.fetch, port: config.port }, (info) => {

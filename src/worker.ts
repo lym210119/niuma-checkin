@@ -17,12 +17,12 @@ export default {
       db: database.db,
       secret: config.betterAuthSecret,
       baseURL: config.betterAuthUrl,
-      trustedOrigins: [config.frontendOrigin],
+      trustedOrigins: config.frontendOrigins,
     });
     const app = createApp({
       db: database.db,
       auth,
-      frontendOrigin: config.frontendOrigin,
+      frontendOrigins: config.frontendOrigins,
     });
     return app.fetch(request, env);
   },
