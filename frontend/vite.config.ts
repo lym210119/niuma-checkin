@@ -15,9 +15,9 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    // 本地开发把 /api 代理到 Node 后端（src/server.ts，默认 3000）
+    // 本地开发把 /api 代理到 Node 后端（src/server.ts，默认 3000；可用 API_PROXY_TARGET 覆盖）
     proxy: {
-      "/api": "http://localhost:3000",
+      "/api": process.env.API_PROXY_TARGET ?? "http://localhost:3000",
     },
   },
   build: {

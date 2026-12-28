@@ -62,6 +62,8 @@ pnpm dev:api
 pnpm dev:web
 ```
 
+后端改用其他端口时（例如 `PORT=3001`），前端用 `API_PROXY_TARGET=http://localhost:3001 pnpm dev:web` 指定代理目标。
+
 其他命令：
 
 ```bash
