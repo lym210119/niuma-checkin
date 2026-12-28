@@ -10,7 +10,7 @@ import type { AttendanceRecord, PayrollRules, AttendanceStatus } from "@shared/t
 import { defaultRules } from "@shared/defaults";
 import { nowHHmm, todayKey } from "@shared/dates";
 import { safeStatusMeta } from "@shared/meta";
-import { errorMessage } from "@/api/client";
+import { errorMessage } from "@/data/http";
 import { useData } from "@/data/context";
 
 interface Props {

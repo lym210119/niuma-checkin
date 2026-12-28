@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import type { PayrollRules } from "@shared/types";
 import { defaultRules } from "@shared/defaults";
-import { errorMessage } from "@/api/client";
+import { errorMessage } from "@/data/http";
 import { useData, useDataMode } from "@/data/context";
 
 const tone = {

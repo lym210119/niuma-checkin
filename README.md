@@ -162,7 +162,6 @@ npx wrangler deploy
 ├── frontend/                 # Vite + React 前端
 │   ├── src/pages/            # 打卡 / 考勤 / 薪资 / 设置 / 登录
 │   ├── src/components/       # 界面组件
-│   ├── src/api/client.ts     # API 调用兼容入口（转发到 src/data/http.ts）
 │   ├── src/data/             # 数据接口：provider.ts 定义、http.ts 后端实现、local.ts 本地存储实现
 │   └── src/auth/client.ts    # Better Auth 客户端
 ├── scripts/build-api.mjs     # Workers / Node 双入口构建检查

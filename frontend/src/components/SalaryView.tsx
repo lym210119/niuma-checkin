@@ -10,7 +10,7 @@ import {
 import type { AttendanceRecord, PayrollRules, PayrollSummary } from "@shared/types";
 import { currentMonthKey, recentMonths } from "@shared/dates";
 import { fmtMoney } from "@shared/format";
-import { errorMessage } from "@/api/client";
+import { errorMessage } from "@/data/http";
 import { useData } from "@/data/context";
 
 const DAY_TYPE_LABEL: Record<string, string> = {

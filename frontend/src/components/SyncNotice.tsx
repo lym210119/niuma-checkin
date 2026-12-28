@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { AlertCircle, CheckCircle2, X } from "lucide-react";
 import { useDataMode } from "@/data/context";
@@ -12,14 +13,23 @@ export default function SyncNoticeBanner() {
   const location = useLocation();
   const navigate = useNavigate();
   const mode = useDataMode();
+  const routeNotice = (location.state as { syncNotice?: SyncNotice } | null)?.syncNotice;
+  const [notice, setNotice] = useState<SyncNotice | null>(() => routeNotice ?? null);
+
+  // 登录状态下把提示从路由 state 取到组件状态并立即清除，刷新或重新挂载后不再出现
+  useEffect(() => {
+    if (!routeNotice || mode !== "cloud") return;
+    setNotice(routeNotice);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [routeNotice, mode, navigate, location.pathname]);
+
   // 只在登录状态显示：退出登录后立即消失，不残留上一次的合并结果
-  if (mode !== "cloud") return null;
-  const notice = (location.state as { syncNotice?: SyncNotice } | null)?.syncNotice;
-  if (!notice) return null;
+  if (mode !== "cloud" || !notice) return null;
 
   const isOk = notice.type === "ok";
 
   function dismiss() {
+    setNotice(null);
     navigate(location.pathname, { replace: true, state: null });
   }
 

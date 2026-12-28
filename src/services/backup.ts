@@ -57,8 +57,9 @@ export async function importBackup(
   let rulesImported = false;
   if (payload.rules) {
     // 带 rulesUpdatedAt 表示登录时的本机合并：云端没有规则或本机规则更晚才导入，避免旧规则覆盖云端
-    // 未带该字段表示手动导入备份，保持原有行为
-    const cloudUpdatedAt = await rulesRepo.findUpdatedAt(userId);
+    // 未带该字段表示手动导入备份，保持原有行为，不用查询云端规则时间
+    const cloudUpdatedAt =
+      payload.rulesUpdatedAt === undefined ? null : await rulesRepo.findUpdatedAt(userId);
     const shouldImport =
       payload.rulesUpdatedAt === undefined ||
       cloudUpdatedAt === null ||

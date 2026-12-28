@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { History } from "lucide-react";
 import ClockInPanel from "@/components/ClockInPanel";
 import RecordTable from "@/components/RecordTable";
-import { errorMessage } from "@/api/client";
+import { errorMessage } from "@/data/http";
 import { useData } from "@/data/context";
 import type { AttendanceRecord } from "@shared/types";
 

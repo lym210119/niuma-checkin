@@ -17,10 +17,6 @@ import type { DataProvider, ImportResult } from "./provider";
 export { LOCAL_STORAGE_KEYS };
 export type { StorageLike };
 
-function resolveStorage(storage?: StorageLike): StorageLike {
-  return storage ?? window.localStorage;
-}
-
 /**
  * 数据接口的本地存储实现（免注册本地模式）：
  * - 规则与记录存在 localStorage，键名见 LOCAL_STORAGE_KEYS；
@@ -28,7 +24,7 @@ function resolveStorage(storage?: StorageLike): StorageLike {
  * - storage 可注入，便于测试。
  */
 export function createLocalProvider(storage?: StorageLike): DataProvider {
-  const getStorage = (): StorageLike => resolveStorage(storage);
+  const getStorage = (): StorageLike => storage ?? window.localStorage;
 
   function readRules(): PayrollRules {
     return readStoredRules(getStorage()) ?? cloneRules(defaultRules);

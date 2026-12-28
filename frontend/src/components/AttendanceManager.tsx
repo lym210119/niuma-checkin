@@ -3,7 +3,7 @@ import { Plus, Save, Trash2, Inbox, CalendarDays } from "lucide-react";
 import type { AttendanceRecord } from "@shared/types";
 import { safeStatusMeta } from "@shared/meta";
 import { currentMonthKey, recentMonths, todayKey } from "@shared/dates";
-import { errorMessage } from "@/api/client";
+import { errorMessage } from "@/data/http";
 import { useData } from "@/data/context";
 
 export default function AttendanceManager() {

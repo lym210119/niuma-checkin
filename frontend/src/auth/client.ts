@@ -1,5 +1,5 @@
 import { createAuthClient } from "better-auth/react";
-import { API_BASE } from "@/api/client";
+import { API_BASE } from "@/data/http";
 
 /**
  * Better Auth 客户端：邮箱 + 密码登录 / 注册 / 退出。
