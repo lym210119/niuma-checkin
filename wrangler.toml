@@ -1,0 +1,11 @@
+# Cloudflare Workers 配置（后端 API）
+name = "niuma-checkin-api"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+# Better Auth 打包后依赖 node:crypto，需要开启 Node 兼容层
+compatibility_flags = ["nodejs_compat"]
+
+# 非密钥变量；密钥（DATABASE_URL、BETTER_AUTH_SECRET）用 `npx wrangler secret put` 设置
+[vars]
+BETTER_AUTH_URL = "https://niuma-checkin-api.<your-subdomain>.workers.dev"
+FRONTEND_ORIGIN = "https://niuma-checkin.pages.dev"

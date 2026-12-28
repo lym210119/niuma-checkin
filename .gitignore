@@ -1,12 +1,13 @@
 # dependencies
 /node_modules
-/.pnp
-.pnp.*
 
-# next.js
-/.next/
-/out/
-next-env.d.ts
+# build output
+/dist/
+
+# cloudflare
+/.wrangler/
+.dev.vars
+.dev.vars.*
 
 # 部署打包产物
 /*.zip
@@ -14,6 +15,8 @@ next-env.d.ts
 # env
 .env*.local
 .env
+frontend/.env
+frontend/.env*.local
 
 # logs
 *.log

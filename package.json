@@ -1,27 +1,56 @@
 {
   "name": "niuma-checkin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "牛马打卡 · 个人考勤与薪资核算系统（Next.js 纯前端静态版，localStorage）",
+  "description": "牛马打卡 · 多用户考勤与薪资核算系统（Hono + Vite + React + Postgres）",
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "dev:api": "tsx watch --env-file-if-exists=.env src/server.ts",
+    "dev:web": "vite --config frontend/vite.config.ts",
+    "build": "pnpm run build:web && pnpm run build:api",
+    "build:web": "vite build --config frontend/vite.config.ts",
+    "build:api": "node scripts/build-api.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p frontend/tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:migrate:check": "drizzle-kit check"
   },
   "dependencies": {
+    "@hono/node-server": "^2.2.0",
+    "@neondatabase/serverless": "^1.2.2",
+    "better-auth": "^1.7.32",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.6",
     "lucide-react": "^1.91.0",
-    "next": "^15.5.29",
+    "pg": "^8.16.3",
     "react": "19.0.0",
-    "react-dom": "19.0.0"
+    "react-dom": "19.0.0",
+    "react-router-dom": "^7.18.8",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/node": "^22.10.5",
+    "@types/pg": "^8.15.5",
     "@types/react": "^19.0.4",
     "@types/react-dom": "^19.0.2",
+    "@vitejs/plugin-react": "^6.4.0",
     "autoprefixer": "^10.4.20",
+    "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.17",
-    "typescript": "^5.7.3"
+    "tsx": "^4.20.6",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   }
 }
