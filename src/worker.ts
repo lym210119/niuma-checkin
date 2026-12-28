@@ -18,6 +18,7 @@ export default {
       secret: config.betterAuthSecret,
       baseURL: config.betterAuthUrl,
       trustedOrigins: config.frontendOrigins,
+      allowedSignupEmails: config.signupAllowedEmails,
     });
     const app = createApp({
       db: database.db,

@@ -25,6 +25,7 @@
 - **薪资核算**：按月汇总出勤天数、各类工时与加班时长，自动计算加班费、全勤奖、缺勤 / 迟到扣款，给出应发与实发工资。
 - **规则设置**：基本工资、计薪天数、作息时间、加班倍率、迟到 / 缺勤扣款、全勤奖、固定扣除、法定节假日等均可配置。
 - **备份 / 恢复**：导出全部数据为 JSON；可导入 JSON 备份（兼容旧版 localStorage 导出格式 `{ rules, records }`）。
+- **PWA**：可“添加到主屏幕”以独立窗口打开；Service Worker 缓存应用外壳，离线时可打开已访问过的页面（API 数据仍需联网）。
 
 ## 薪资核算口径
 
@@ -82,6 +83,7 @@ pnpm build            # 前端静态产物 dist/frontend + API 构建检查 dist
 | `BETTER_AUTH_SECRET` | Better Auth 会话签名密钥（切勿提交） |
 | `BETTER_AUTH_URL` | 后端对外 origin，例如 `https://niuma-checkin-api.xxx.workers.dev` |
 | `FRONTEND_ORIGIN` | 前端 origin，多个用逗号分隔；用于 CORS 与 Better Auth `trustedOrigins` |
+| `SIGNUP_ALLOWED_EMAILS` | 可选。允许注册的邮箱白名单，多个用逗号分隔；留空默认开放注册，配置后只允许白名单邮箱 |
 | `PORT` | Node 后端端口，默认 3000 |
 | `VITE_API_BASE_URL` | 前端构建时注入的后端 API origin |
 
@@ -110,7 +112,7 @@ pnpm build            # 前端静态产物 dist/frontend + API 构建检查 dist
 
 ### 后端（Cloudflare Workers）
 
-1. 修改 `wrangler.toml` 中的 `BETTER_AUTH_URL` 与 `FRONTEND_ORIGIN`。
+1. 修改 `wrangler.toml` 中的 `BETTER_AUTH_URL`、`FRONTEND_ORIGIN`（`SIGNUP_ALLOWED_EMAILS` 默认留空即开放注册，需要限制时再填白名单）。
 2. 设置密钥：
 
 ```bash
@@ -130,6 +132,7 @@ npx wrangler deploy
 - 输出目录：`dist/frontend`
 - 环境变量：`VITE_API_BASE_URL` = Workers 后端 origin
 - `frontend/public/_redirects` 已配置 SPA 回退
+- PWA：`frontend/public/manifest.webmanifest`、`frontend/public/sw.js`、`frontend/public/icons/`；图标可用 `node scripts/generate-pwa-icons.mjs` 重新生成
 
 后端也可不用 Workers：用 `src/server.ts` 在任意 Node 环境运行（`pnpm dev:api` 或构建后运行），前端 `dist/frontend` 可部署到任意 CDN / Nginx。
 
@@ -159,7 +162,8 @@ npx wrangler deploy
 ├── frontend/                 # Vite + React 前端
 │   ├── src/pages/            # 打卡 / 考勤 / 薪资 / 设置 / 登录
 │   ├── src/components/       # 界面组件
-│   ├── src/api/client.ts     # API 调用封装
+│   ├── src/api/client.ts     # API 调用兼容入口（转发到 src/data/http.ts）
+│   ├── src/data/             # 数据接口：provider.ts 定义、http.ts 后端实现、local.ts 本地存储实现
 │   └── src/auth/client.ts    # Better Auth 客户端
 ├── scripts/build-api.mjs     # Workers / Node 双入口构建检查
 ├── tests/                    # Vitest 单元测试

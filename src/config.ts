@@ -1,3 +1,5 @@
+import { parseAllowedSignupEmails } from "./auth/signup-policy";
+
 /**
  * 环境变量集中管理。禁止在代码中硬编码密钥或连接串。
  * Cloudflare Workers 从 env 绑定读取；Node 从 process.env 读取。
@@ -9,6 +11,8 @@ export interface AppConfig {
   betterAuthUrl: string;
   /** 前端 origin 列表，用于 CORS 与 Better Auth trustedOrigins */
   frontendOrigins: string[];
+  /** 允许注册的邮箱白名单；为空表示不限制，默认开放注册 */
+  signupAllowedEmails: string[];
   /** Node 服务端口（Workers 入口不使用） */
   port: number;
 }
@@ -18,6 +22,7 @@ export interface AppEnvVars {
   BETTER_AUTH_SECRET?: string;
   BETTER_AUTH_URL?: string;
   FRONTEND_ORIGIN?: string;
+  SIGNUP_ALLOWED_EMAILS?: string;
   PORT?: string;
 }
 
@@ -40,6 +45,7 @@ export function readConfig(env: AppEnvVars): AppConfig {
     betterAuthSecret: env.BETTER_AUTH_SECRET!,
     betterAuthUrl: env.BETTER_AUTH_URL!.replace(/\/$/, ""),
     frontendOrigins,
+    signupAllowedEmails: parseAllowedSignupEmails(env.SIGNUP_ALLOWED_EMAILS),
     port: Number(env.PORT ?? 3000),
   };
 }

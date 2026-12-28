@@ -10,7 +10,8 @@ import type { AttendanceRecord, PayrollRules, AttendanceStatus } from "@shared/t
 import { defaultRules } from "@shared/defaults";
 import { nowHHmm, todayKey } from "@shared/dates";
 import { safeStatusMeta } from "@shared/meta";
-import { api, errorMessage } from "@/api/client";
+import { errorMessage } from "@/api/client";
+import { useData } from "@/data/context";
 
 interface Props {
   onChanged?: () => void;
@@ -26,6 +27,7 @@ const dotByStatus: Record<AttendanceStatus, string> = {
 };
 
 export default function ClockInPanel({ onChanged }: Props) {
+  const api = useData();
   const [rules, setRules] = useState<PayrollRules>(defaultRules);
   const [current, setCurrent] = useState<AttendanceRecord | null>(null);
   const [time, setTime] = useState(() => nowHHmm());
@@ -44,7 +46,7 @@ export default function ClockInPanel({ onChanged }: Props) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [api]);
 
   useEffect(() => {
     void load();

@@ -8,6 +8,8 @@ import type { PayrollRules } from "../lib/types";
  */
 export interface RulesRepository {
   findByUser(userId: string): Promise<PayrollRules | null>;
+  /** 云端规则的更新时间；云端从未保存过规则时返回 null */
+  findUpdatedAt(userId: string): Promise<string | null>;
   save(userId: string, rules: PayrollRules): Promise<PayrollRules>;
 }
 
@@ -40,6 +42,15 @@ export function createRulesRepository(db: AppDatabase): RulesRepository {
         .where(eq(payrollRules.userId, userId))
         .limit(1);
       return row ? toDomain(row) : null;
+    },
+
+    async findUpdatedAt(userId) {
+      const [row] = await db
+        .select({ updatedAt: payrollRules.updatedAt })
+        .from(payrollRules)
+        .where(eq(payrollRules.userId, userId))
+        .limit(1);
+      return row ? row.updatedAt.toISOString() : null;
     },
 
     async save(userId, rules) {

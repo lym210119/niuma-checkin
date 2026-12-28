@@ -31,6 +31,12 @@ export default tseslint.config(
     },
   },
   {
+    files: ["frontend/public/sw.js"],
+    languageOptions: {
+      globals: { ...globals.serviceworker, ...globals.browser },
+    },
+  },
+  {
     files: ["**/*.mjs"],
     languageOptions: {
       globals: { ...globals.node, URL: "readonly" },

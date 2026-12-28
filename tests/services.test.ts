@@ -118,6 +118,89 @@ describe("service 层", () => {
     expect((await recordsRepo.findByDate("user-a", "2026-01-05"))?.checkIn).toBe("09:30");
   });
 
+  it("登录合并规则：云端没有规则时导入本机规则（即使本机时间很旧）", async () => {
+    const { rulesRepo, recordsRepo } = createMemoryStore();
+    const localRules = { ...defaultRules, monthlyBaseSalary: 12000 };
+
+    const result = await importBackup(rulesRepo, recordsRepo, "user-a", {
+      rules: localRules,
+      rulesUpdatedAt: "2000-01-01T00:00:00.000Z",
+    });
+
+    expect(result.rulesImported).toBe(true);
+    expect((await getRules(rulesRepo, "user-a")).monthlyBaseSalary).toBe(12000);
+  });
+
+  it("登录合并规则：本机规则时间不晚于云端时不导入，保留云端规则", async () => {
+    const { rulesRepo, recordsRepo } = createMemoryStore();
+    await saveRules(rulesRepo, "user-a", { ...defaultRules, monthlyBaseSalary: 9000 });
+    const cloudRules = await getRules(rulesRepo, "user-a");
+    const localRules = { ...defaultRules, monthlyBaseSalary: 12000 };
+
+    for (const rulesUpdatedAt of ["2000-01-01T00:00:00.000Z", "", "not-a-date"]) {
+      const result = await importBackup(rulesRepo, recordsRepo, "user-a", {
+        rules: localRules,
+        rulesUpdatedAt,
+      });
+      expect(result.rulesImported).toBe(false);
+      expect(await getRules(rulesRepo, "user-a")).toEqual(cloudRules);
+    }
+  });
+
+  it("登录合并规则：本机规则时间确实更晚时导入并覆盖云端规则", async () => {
+    const { rulesRepo, recordsRepo } = createMemoryStore();
+    await saveRules(rulesRepo, "user-a", { ...defaultRules, monthlyBaseSalary: 9000 });
+    const localRules = { ...defaultRules, monthlyBaseSalary: 12000 };
+
+    const result = await importBackup(rulesRepo, recordsRepo, "user-a", {
+      rules: localRules,
+      rulesUpdatedAt: "2999-01-01T00:00:00.000Z",
+    });
+
+    expect(result.rulesImported).toBe(true);
+    expect((await getRules(rulesRepo, "user-a")).monthlyBaseSalary).toBe(12000);
+  });
+
+  it("不导入本机规则时，新记录按云端规则重算", async () => {
+    const { rulesRepo, recordsRepo } = createMemoryStore();
+    await saveRules(rulesRepo, "user-a", {
+      ...defaultRules,
+      monthlyBaseSalary: 9000,
+      workStartTime: "10:00",
+      workEndTime: "19:00",
+      standardHoursPerDay: 8,
+    });
+
+    const result = await importBackup(rulesRepo, recordsRepo, "user-a", {
+      rules: { ...defaultRules, workStartTime: "09:00", workEndTime: "18:00" },
+      rulesUpdatedAt: "2000-01-01T00:00:00.000Z",
+      records: {
+        "2026-03-03": {
+          date: "2026-03-03",
+          checkIn: "09:30",
+          checkOut: "19:00",
+          updatedAt: "2026-03-03T11:00:00.000Z",
+        },
+      },
+    });
+
+    expect(result).toEqual({ rulesImported: false, imported: 1, skipped: 0 });
+    // 云端规则上班时间 10:00，09:30 不算迟到
+    expect((await recordsRepo.findByDate("user-a", "2026-03-03"))?.status).toBe("normal");
+  });
+
+  it("手动导入备份不带 rulesUpdatedAt 时仍导入备份里的规则", async () => {
+    const { rulesRepo, recordsRepo } = createMemoryStore();
+    await saveRules(rulesRepo, "user-a", { ...defaultRules, monthlyBaseSalary: 9000 });
+
+    const result = await importBackup(rulesRepo, recordsRepo, "user-a", {
+      rules: { ...defaultRules, monthlyBaseSalary: 8000 },
+    });
+
+    expect(result.rulesImported).toBe(true);
+    expect((await getRules(rulesRepo, "user-a")).monthlyBaseSalary).toBe(8000);
+  });
+
   it("导出备份包含当前用户的规则与记录", async () => {
     const { rulesRepo, recordsRepo } = createMemoryStore();
     await saveRules(rulesRepo, "user-a", { ...defaultRules, monthlyBaseSalary: 8000 });

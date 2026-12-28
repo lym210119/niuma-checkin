@@ -3,9 +3,11 @@ import { Plus, Save, Trash2, Inbox, CalendarDays } from "lucide-react";
 import type { AttendanceRecord } from "@shared/types";
 import { safeStatusMeta } from "@shared/meta";
 import { currentMonthKey, recentMonths, todayKey } from "@shared/dates";
-import { api, errorMessage } from "@/api/client";
+import { errorMessage } from "@/api/client";
+import { useData } from "@/data/context";
 
 export default function AttendanceManager() {
+  const api = useData();
   const [month, setMonth] = useState(currentMonthKey());
   const [months, setMonths] = useState<string[]>([currentMonthKey()]);
   const [records, setRecords] = useState<AttendanceRecord[]>([]);
@@ -30,7 +32,7 @@ export default function AttendanceManager() {
     return () => {
       cancelled = true;
     };
-  }, [reloadKey]);
+  }, [reloadKey, api]);
 
   useEffect(() => {
     let cancelled = false;
@@ -51,7 +53,7 @@ export default function AttendanceManager() {
     return () => {
       cancelled = true;
     };
-  }, [month, reloadKey]);
+  }, [month, reloadKey, api]);
 
   const refresh = useCallback(() => setReloadKey((k) => k + 1), []);
 
@@ -241,6 +243,7 @@ function EditableRow({
 }
 
 function AddForm({ onAdded }: { onAdded: () => void }) {
+  const api = useData();
   const [date, setDate] = useState(todayKey());
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");

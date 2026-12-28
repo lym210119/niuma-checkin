@@ -47,7 +47,7 @@ export default class ErrorBoundary extends Component<Props, State> {
             </span>
             <h1 className="text-lg font-semibold tracking-tight">页面出现异常</h1>
             <p className="mt-2 text-sm text-slate-500">
-              应用在渲染时遇到问题。你的数据保存在服务器上，重新登录不会丢失。
+              应用在渲染时遇到问题。现有数据不会被清除，重新加载即可。
             </p>
             {this.state.message && (
               <p className="mt-3 break-all rounded-lg bg-slate-50 p-2 text-left text-xs text-slate-400">

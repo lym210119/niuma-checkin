@@ -2,10 +2,12 @@ import { useCallback, useEffect, useState } from "react";
 import { History } from "lucide-react";
 import ClockInPanel from "@/components/ClockInPanel";
 import RecordTable from "@/components/RecordTable";
-import { api, errorMessage } from "@/api/client";
+import { errorMessage } from "@/api/client";
+import { useData } from "@/data/context";
 import type { AttendanceRecord } from "@shared/types";
 
 export default function ClockInPage() {
+  const api = useData();
   const [recent, setRecent] = useState<AttendanceRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -20,7 +22,7 @@ export default function ClockInPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [api]);
 
   useEffect(() => {
     void load();

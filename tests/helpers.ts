@@ -6,6 +6,7 @@ import type { RulesRepository } from "../src/repositories/rules";
 /** 内存版仓库：仅供单测使用，行为与 Drizzle 仓库一致 */
 export function createMemoryStore() {
   const rulesByUser = new Map<string, PayrollRules>();
+  const rulesUpdatedAtByUser = new Map<string, string>();
   const recordsByUser = new Map<string, Map<string, AttendanceRecord>>();
 
   const rulesRepo: RulesRepository = {
@@ -13,8 +14,12 @@ export function createMemoryStore() {
       const rules = rulesByUser.get(userId);
       return rules ? structuredClone(rules) : null;
     },
+    async findUpdatedAt(userId) {
+      return rulesByUser.has(userId) ? (rulesUpdatedAtByUser.get(userId) ?? null) : null;
+    },
     async save(userId, rules) {
       rulesByUser.set(userId, structuredClone(rules));
+      rulesUpdatedAtByUser.set(userId, new Date().toISOString());
       return structuredClone(rules);
     },
   };

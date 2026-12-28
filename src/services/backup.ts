@@ -16,6 +16,15 @@ export interface ImportSummary {
   skipped: number;
 }
 
+/** 导入的规则是否比云端规则更新；空串或无效时间视为最旧 */
+function isNewerRules(incoming: string | undefined, current: string): boolean {
+  if (!incoming) return false;
+  const incomingTime = Date.parse(incoming);
+  const currentTime = Date.parse(current);
+  if (!Number.isFinite(incomingTime) || !Number.isFinite(currentTime)) return false;
+  return incomingTime > currentTime;
+}
+
 /** 导出当前用户的全部数据（与旧版本地备份格式一致） */
 export async function exportBackup(
   rulesRepo: RulesRepository,
@@ -47,8 +56,19 @@ export async function importBackup(
   let rules: PayrollRules;
   let rulesImported = false;
   if (payload.rules) {
-    rules = await saveRules(rulesRepo, userId, payload.rules);
-    rulesImported = true;
+    // 带 rulesUpdatedAt 表示登录时的本机合并：云端没有规则或本机规则更晚才导入，避免旧规则覆盖云端
+    // 未带该字段表示手动导入备份，保持原有行为
+    const cloudUpdatedAt = await rulesRepo.findUpdatedAt(userId);
+    const shouldImport =
+      payload.rulesUpdatedAt === undefined ||
+      cloudUpdatedAt === null ||
+      isNewerRules(payload.rulesUpdatedAt, cloudUpdatedAt);
+    if (shouldImport) {
+      rules = await saveRules(rulesRepo, userId, payload.rules);
+      rulesImported = true;
+    } else {
+      rules = await getRules(rulesRepo, userId);
+    }
   } else {
     rules = await getRules(rulesRepo, userId);
   }

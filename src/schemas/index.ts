@@ -97,6 +97,8 @@ export const backupSchema = z.object({
 /** 导入格式：兼容旧版备份；records 允许只带输入字段，派生字段在服务端重算 */
 export const backupImportSchema = z.object({
   rules: rulesSchema.optional(),
+  /** 本机规则更新时间；带此字段时只在云端没有规则或本机更新更晚时才导入规则 */
+  rulesUpdatedAt: z.string().max(64).optional(),
   records: z
     .record(
       z.string(),

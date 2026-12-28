@@ -1,10 +1,15 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { CalendarCheck2, LogIn, UserPlus } from "lucide-react";
 import { authClient } from "@/auth/client";
+import { createHttpProvider, errorMessage } from "@/data/http";
+import { clearLocalSyncData, readLocalSyncPayload } from "@shared/local-sync";
+import type { SyncNotice } from "@/components/SyncNotice";
 
 type Mode = "signin" | "signup";
 
 export default function LoginPage() {
+  const navigate = useNavigate();
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -36,6 +41,36 @@ export default function LoginPage() {
         });
         if (authError) throw new Error(authError.message || "注册失败");
       }
+      // 登录 / 注册成功后，把本机数据合并到云端账号；失败不影响登录，给出提示
+      let notice: SyncNotice | undefined;
+      try {
+        const payload = readLocalSyncPayload(window.localStorage);
+        if (payload) {
+          const result = await createHttpProvider().importBackup(payload);
+          // 合并成功后清空本机数据，避免下次登录重复合并或旧规则覆盖云端
+          clearLocalSyncData(window.localStorage);
+          const rulesNote = result.rulesImported
+            ? "，并导入本机规则"
+            : payload.rules
+              ? "，云端规则较新，保留云端规则"
+              : "";
+          notice = {
+            type: "ok",
+            text: `本机数据已合并到云端账号：新增或更新 ${result.imported} 条记录${
+              result.skipped > 0 ? `，跳过 ${result.skipped} 条较旧记录` : ""
+            }${rulesNote}。本机已不再保留已合并的数据。`,
+          };
+        }
+      } catch (err) {
+        notice = {
+          type: "error",
+          text: `登录成功，但本机数据合并到云端失败：${errorMessage(
+            err,
+            "网络异常",
+          )}。本机数据仍保留，可先在「设置」页导出备份，登录后再导入。`,
+        };
+      }
+      navigate("/", { replace: true, state: notice ? { syncNotice: notice } : undefined });
     } catch (err) {
       setError(err instanceof Error ? err.message : "操作失败，请重试");
     } finally {
@@ -139,6 +174,16 @@ export default function LoginPage() {
             已有旧版浏览器备份？登录后在「设置」页导入 JSON 即可恢复数据。
           </p>
         </form>
+
+        <div className="mt-4 text-center">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1 text-sm font-medium text-brand-600 transition hover:text-brand-700"
+          >
+            先不登录，直接使用
+          </Link>
+          <p className="mt-1 text-xs text-slate-400">数据只保存在本机浏览器，登录后可合并到云端账号</p>
+        </div>
       </div>
     </div>
   );

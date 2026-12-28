@@ -10,7 +10,8 @@ import {
 import type { AttendanceRecord, PayrollRules, PayrollSummary } from "@shared/types";
 import { currentMonthKey, recentMonths } from "@shared/dates";
 import { fmtMoney } from "@shared/format";
-import { api, errorMessage } from "@/api/client";
+import { errorMessage } from "@/api/client";
+import { useData } from "@/data/context";
 
 const DAY_TYPE_LABEL: Record<string, string> = {
   weekday: "工作日",
@@ -26,6 +27,7 @@ const chipTone = {
 };
 
 export default function SalaryView() {
+  const api = useData();
   const [month, setMonth] = useState(currentMonthKey());
   const [months, setMonths] = useState<string[]>(() => recentMonths(12).reverse());
   const [rules, setRules] = useState<PayrollRules | null>(null);
@@ -49,7 +51,7 @@ export default function SalaryView() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [api]);
 
   useEffect(() => {
     let cancelled = false;
@@ -71,7 +73,7 @@ export default function SalaryView() {
     return () => {
       cancelled = true;
     };
-  }, [month]);
+  }, [month, api]);
 
   const overtimeDays = useMemo(
     () => records.filter((r) => r.date.startsWith(month) && r.overtimeHours > 0),

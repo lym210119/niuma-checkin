@@ -1,14 +1,18 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError } from "better-auth/api";
 import type { AppDatabase } from "../db/adapter";
 import * as schema from "../db/schema";
 import type { AuthAdapter, SessionUser } from "./adapter";
+import { isSignupEmailAllowed } from "./signup-policy";
 
 export interface BetterAuthConfig {
   db: AppDatabase;
   secret: string;
   baseURL: string;
   trustedOrigins: string[];
+  /** 允许注册的邮箱白名单；为空表示不限制，默认开放注册 */
+  allowedSignupEmails: string[];
 }
 
 /**
@@ -34,16 +38,49 @@ export function createBetterAuth(config: BetterAuthConfig): AuthAdapter {
     emailAndPassword: {
       enabled: true,
     },
-    advanced: isHttps
-      ? {
-          defaultCookieAttributes: {
-            sameSite: "none",
-            secure: true,
-            httpOnly: true,
-            path: "/",
+    // 注册白名单：在创建用户前拦截，未在白名单内的邮箱不落库。
+    // 白名单为空时默认开放注册；配置了邮箱才启用白名单限制。已有用户登录不受影响。
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (user) => {
+            if (!isSignupEmailAllowed(user.email, config.allowedSignupEmails)) {
+              throw new APIError("FORBIDDEN", {
+                code: "SIGNUP_NOT_ALLOWED",
+                message: "该邮箱不在注册白名单内，暂不能注册",
+              });
+            }
           },
-        }
-      : undefined,
+        },
+      },
+    },
+    // 登录 / 注册限流。默认内存计数在 Workers 多 isolate 下只是尽力而为，
+    // 防滥用以限流为主；公网 IP 级限流建议再配 Cloudflare WAF 速率限制规则。
+    rateLimit: {
+      enabled: true,
+      window: 60,
+      max: 60,
+      customRules: {
+        "/sign-in/email": { window: 60, max: 10 },
+        "/sign-up/email": { window: 60, max: 5 },
+      },
+    },
+    advanced: {
+      // Cloudflare 会覆盖为真实客户端 IP；Node 本地 / 反向代理回退到 x-forwarded-for
+      ipAddress: {
+        ipAddressHeaders: ["cf-connecting-ip", "x-forwarded-for"],
+      },
+      ...(isHttps
+        ? {
+            defaultCookieAttributes: {
+              sameSite: "none",
+              secure: true,
+              httpOnly: true,
+              path: "/",
+            },
+          }
+        : {}),
+    },
   });
 
   return {

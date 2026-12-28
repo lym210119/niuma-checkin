@@ -14,3 +14,5 @@ routes = [
 [vars]
 BETTER_AUTH_URL = "https://api.niuma.65style.eu.org"
 FRONTEND_ORIGIN = "https://niuma.65style.eu.org,https://niuma-checkin.pages.dev"
+# 可选：允许注册的邮箱白名单，逗号分隔；留空表示默认开放注册，配置后才只允许白名单邮箱
+SIGNUP_ALLOWED_EMAILS = ""

@@ -3,6 +3,7 @@ import {
   CalendarCheck2,
   ClipboardList,
   Clock,
+  Cloud,
   LogOut,
   Settings,
   Wallet,
@@ -20,7 +21,7 @@ function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
-export default function NavBar({ user }: { user: { name: string; email: string } }) {
+export default function NavBar({ user }: { user: { name: string; email: string } | null }) {
   const { pathname } = useLocation();
 
   async function signOut() {
@@ -68,20 +69,34 @@ export default function NavBar({ user }: { user: { name: string; email: string }
           </nav>
 
           <div className="flex items-center gap-2">
-            <span
-              className="hidden max-w-[10rem] truncate text-xs text-slate-500 sm:block"
-              title={user.email}
-            >
-              {user.name || user.email}
-            </span>
-            <button
-              onClick={() => void signOut()}
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
-              title="退出登录"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">退出</span>
-            </button>
+            {user ? (
+              <>
+                <span
+                  className="hidden max-w-[10rem] truncate text-xs text-slate-500 sm:block"
+                  title={user.email}
+                >
+                  {user.name || user.email}
+                </span>
+                <button
+                  onClick={() => void signOut()}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
+                  title="退出登录"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">退出</span>
+                </button>
+              </>
+            ) : (
+              <Link
+                to="/login"
+                className="inline-flex items-center gap-1 rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-1.5 text-xs font-medium text-brand-700 transition hover:bg-brand-100"
+                title="当前为本地模式，登录后把本机数据合并到云端账号"
+              >
+                <Cloud className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">本地模式 · 登录同步</span>
+                <span className="sm:hidden">登录同步</span>
+              </Link>
+            )}
           </div>
         </div>
       </header>

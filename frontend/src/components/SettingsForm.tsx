@@ -11,7 +11,8 @@ import {
 } from "lucide-react";
 import type { PayrollRules } from "@shared/types";
 import { defaultRules } from "@shared/defaults";
-import { api, errorMessage } from "@/api/client";
+import { errorMessage } from "@/api/client";
+import { useData, useDataMode } from "@/data/context";
 
 const tone = {
   brand: "bg-brand-50 text-brand-600",
@@ -22,6 +23,9 @@ const tone = {
 };
 
 export default function SettingsForm() {
+  const api = useData();
+  const mode = useDataMode();
+  const isLocal = mode === "local";
   const [rules, setRules] = useState<PayrollRules>(defaultRules);
   const [holidaysText, setHolidaysText] = useState("");
   const [loading, setLoading] = useState(true);
@@ -41,7 +45,7 @@ export default function SettingsForm() {
         setMessage({ type: "error", text: errorMessage(e, "加载规则失败") });
         setLoading(false);
       });
-  }, []);
+  }, [api]);
 
   function set<K extends keyof PayrollRules>(key: K, value: PayrollRules[K]) {
     setRules((prev) => ({ ...prev, [key]: value }));
@@ -59,7 +63,7 @@ export default function SettingsForm() {
       const saved = await api.saveRules({ ...rules, holidays });
       setRules(saved);
       setHolidaysText(saved.holidays.join("\n"));
-      setMessage({ type: "ok", text: "规则已保存" });
+      setMessage({ type: "ok", text: isLocal ? "规则已保存到本机" : "规则已保存" });
     } catch (err) {
       setMessage({ type: "error", text: errorMessage(err, "保存规则失败") });
     } finally {
@@ -77,7 +81,7 @@ export default function SettingsForm() {
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `niuma-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `${isLocal ? "niuma-local-backup" : "niuma-backup"}-${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
       URL.revokeObjectURL(url);
     } catch (err) {
@@ -103,7 +107,9 @@ export default function SettingsForm() {
       setHolidaysText(r.holidays.join("\n"));
       setMessage({
         type: "ok",
-        text: `备份已导入：新增或更新 ${result.imported} 条记录${result.skipped > 0 ? `，跳过 ${result.skipped} 条较旧记录` : ""}`,
+        text: `${
+          isLocal ? "备份已导入本机" : "备份已导入当前账号"
+        }：新增或更新 ${result.imported} 条记录${result.skipped > 0 ? `，跳过 ${result.skipped} 条较旧记录` : ""}`,
       });
     } catch (err) {
       setMessage({ type: "error", text: errorMessage(err, "导入失败：文件格式不正确") });
@@ -238,7 +244,7 @@ export default function SettingsForm() {
         </button>
         <button type="button" onClick={() => fileRef.current?.click()} className="btn-secondary">
           <Upload className="h-4 w-4" />
-          导入备份 / 旧版数据
+          {isLocal ? "导入备份 / 旧版数据到本机" : "导入备份 / 旧版数据"}
         </button>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => void onImportFile(e)} />
         {message && (
@@ -248,7 +254,9 @@ export default function SettingsForm() {
         )}
       </div>
       <p className="text-xs text-slate-400">
-        导入支持旧版「牛马打卡」导出的 JSON 备份（{"{ rules, records }"}），记录会按当前规则重新计算状态与工时，并保存到当前账号。
+        {isLocal
+          ? "当前为本地模式：规则与记录只保存在本机浏览器，请定期导出备份。登录后会把本机数据合并到云端账号。"
+          : "当前已登录：数据保存在云端账号。导入支持旧版「牛马打卡」导出的 JSON 备份（{\"rules\", \"records\"}），记录会按当前规则重新计算并合并到当前账号。"}
       </p>
     </form>
   );
