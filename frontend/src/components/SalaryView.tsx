@@ -155,7 +155,7 @@ export default function SalaryView() {
       <>
         <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 to-indigo-600 p-5 text-white shadow-lift sm:p-6">
           <div className="flex items-center justify-between gap-3">
-            <span className="text-sm font-medium text-white/80">本月实发工资</span>
+            <span className="text-sm font-medium text-white/80">本月预计实发工资</span>
             <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs tabular-nums">{month}</span>
           </div>
           <div className="mt-2 break-all text-4xl font-bold tracking-tight tabular-nums sm:text-5xl">

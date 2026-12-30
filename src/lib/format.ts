@@ -1,6 +1,7 @@
 /** 金额格式化 */
 export function fmtMoney(n: number, currency = "¥"): string {
-  return `${currency}${n.toFixed(2)}`;
+  const sign = n < 0 ? "-" : "";
+  return `${sign}${currency}${Math.abs(n).toFixed(2)}`;
 }
 
 /** 工时格式化 */

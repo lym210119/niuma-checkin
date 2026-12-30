@@ -313,7 +313,7 @@ export default function LandingPage() {
                     maxLength={100}
                     placeholder="邮箱或手机号"
                     autoComplete="email"
-                    inputMode="email"
+                    inputMode="text"
                     className="input"
                   />
                 </label>
