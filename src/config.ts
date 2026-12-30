@@ -13,6 +13,8 @@ export interface AppConfig {
   frontendOrigins: string[];
   /** 允许注册的邮箱白名单；为空表示不限制，默认开放注册 */
   signupAllowedEmails: string[];
+  /** 可导出预约名单的管理员邮箱（小写）；为空表示无人可导出 */
+  adminEmails: string[];
   /** Node 服务端口（Workers 入口不使用） */
   port: number;
 }
@@ -23,6 +25,7 @@ export interface AppEnvVars {
   BETTER_AUTH_URL?: string;
   FRONTEND_ORIGIN?: string;
   SIGNUP_ALLOWED_EMAILS?: string;
+  ADMIN_EMAILS?: string;
   PORT?: string;
 }
 
@@ -46,6 +49,10 @@ export function readConfig(env: AppEnvVars): AppConfig {
     betterAuthUrl: env.BETTER_AUTH_URL!.replace(/\/$/, ""),
     frontendOrigins,
     signupAllowedEmails: parseAllowedSignupEmails(env.SIGNUP_ALLOWED_EMAILS),
+    adminEmails: (env.ADMIN_EMAILS ?? "")
+      .split(",")
+      .map((email) => email.trim().toLowerCase())
+      .filter(Boolean),
     port: Number(env.PORT ?? 3000),
   };
 }

@@ -5,9 +5,11 @@ import type { AuthAdapter } from "./auth/adapter";
 import type { AppDatabase } from "./db/adapter";
 import { createBackupRoutes } from "./routes/backup";
 import { createRecordsRoutes } from "./routes/records";
+import { createReservationRoutes } from "./routes/reservations";
 import { createRulesRoutes } from "./routes/rules";
 import { createSalaryRoutes } from "./routes/salary";
 import { createRecordsRepository } from "./repositories/records";
+import { createReservationsRepository } from "./repositories/reservations";
 import { createRulesRepository } from "./repositories/rules";
 import type { AppEnv } from "./app-env";
 
@@ -16,6 +18,8 @@ export interface CreateAppOptions {
   auth: AuthAdapter;
   /** 允许跨域访问 API 的前端 origin 列表（Credentials 模式不允许通配符） */
   frontendOrigins: string[];
+  /** 可导出预约名单的管理员邮箱（小写） */
+  adminEmails: string[];
 }
 
 /**
@@ -23,7 +27,7 @@ export interface CreateAppOptions {
  * - Cloudflare Workers：src/worker.ts `export default { fetch }`
  * - Node.js：src/server.ts 通过 @hono/node-server 启动
  */
-export function createApp({ db, auth, frontendOrigins }: CreateAppOptions) {
+export function createApp({ db, auth, frontendOrigins, adminEmails }: CreateAppOptions) {
   const app = new Hono<AppEnv>();
 
   // CORS 必须放在最前面，并允许跨域携带会话 cookie
@@ -47,6 +51,8 @@ export function createApp({ db, auth, frontendOrigins }: CreateAppOptions) {
   // 其余 API 需要登录；userId 只取自会话，绝不从请求参数读取
   app.use("/api/*", async (c, next) => {
     if (c.req.path.startsWith("/api/auth")) return next();
+    // 落地页预约提交是公开接口
+    if (c.req.method === "POST" && /^\/api\/reservations\/?$/.test(c.req.path)) return next();
     const user = await auth.getSession(c.req.raw);
     if (!user) return c.json({ error: "未登录" }, 401);
     c.set("user", user);
@@ -55,11 +61,16 @@ export function createApp({ db, auth, frontendOrigins }: CreateAppOptions) {
 
   const rulesRepo = createRulesRepository(db);
   const recordsRepo = createRecordsRepository(db);
+  const reservationsRepo = createReservationsRepository(db);
 
   app.route("/api/rules", createRulesRoutes({ rulesRepo }));
   app.route("/api/records", createRecordsRoutes({ recordsRepo, rulesRepo }));
   app.route("/api/salary", createSalaryRoutes({ recordsRepo, rulesRepo }));
   app.route("/api", createBackupRoutes({ recordsRepo, rulesRepo }));
+  app.route(
+    "/api/reservations",
+    createReservationRoutes({ reservationsRepo, adminEmails }),
+  );
 
   app.notFound((c) => c.json({ error: "接口不存在" }, 404));
 

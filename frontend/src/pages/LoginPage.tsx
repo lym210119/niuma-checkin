@@ -90,7 +90,7 @@ export default function LoginPage() {
           <div>
             <h1 className="text-xl font-bold tracking-tight">牛马打卡</h1>
             <p className="mt-1 text-sm text-slate-500">
-              登录后，考勤与薪资数据安全保存在云端，换设备也能继续使用。
+              打工人的工资核对本：记考勤，月底核对工资。登录后数据保存在云端，换设备也能继续使用。
             </p>
           </div>
         </div>
@@ -183,6 +183,12 @@ export default function LoginPage() {
             先不登录，直接使用
           </Link>
           <p className="mt-1 text-xs text-slate-400">数据只保存在本机浏览器，登录后可合并到云端账号</p>
+          <Link
+            to="/landing"
+            className="mt-3 inline-block text-xs font-medium text-slate-500 underline-offset-2 transition hover:text-brand-600 hover:underline"
+          >
+            了解牛马打卡 · 预约早鸟价
+          </Link>
         </div>
       </div>
     </div>

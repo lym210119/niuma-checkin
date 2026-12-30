@@ -84,12 +84,13 @@ pnpm build            # 前端静态产物 dist/frontend + API 构建检查 dist
 | `BETTER_AUTH_URL` | 后端对外 origin，例如 `https://niuma-checkin-api.xxx.workers.dev` |
 | `FRONTEND_ORIGIN` | 前端 origin，多个用逗号分隔；用于 CORS 与 Better Auth `trustedOrigins` |
 | `SIGNUP_ALLOWED_EMAILS` | 可选。允许注册的邮箱白名单，多个用逗号分隔；留空默认开放注册，配置后只允许白名单邮箱 |
+| `ADMIN_EMAILS` | 可选。可导出落地页预约名单的管理员邮箱，多个用逗号分隔；留空表示无人可导出 |
 | `PORT` | Node 后端端口，默认 3000 |
 | `VITE_API_BASE_URL` | 前端构建时注入的后端 API origin |
 
 ## API
 
-所有 `/api/*`（除 `/api/health`、`/api/auth/*`）都需要登录会话；`userId` 只取自会话，service 层显式按用户过滤。
+所有 `/api/*`（除 `/api/health`、`/api/auth/*`、`POST /api/reservations`）都需要登录会话；`userId` 只取自会话，service 层显式按用户过滤。
 
 | 方法 | 路径 | 作用 |
 | --- | --- | --- |
@@ -102,6 +103,10 @@ pnpm build            # 前端静态产物 dist/frontend + API 构建检查 dist
 | GET | `/api/salary?month=YYYY-MM` | 月度薪资核算结果 |
 | GET | `/api/export` | 导出 JSON 备份 |
 | POST | `/api/import` | 导入备份或旧版 localStorage 备份 |
+| POST | `/api/reservations` | 提交落地页早鸟预约（公开，无需登录） |
+| GET | `/api/reservations/export` | 导出预约名单 CSV（需登录，且邮箱在 `ADMIN_EMAILS` 中） |
+
+`POST /api/reservations` 按访客 IP 限流（内存固定窗口，5 次 / 10 分钟，仅单实例生效）。生产 Workers 使用 `CF-Connecting-IP`；Node 入口在无 Cloudflare 头时信任 `X-Forwarded-For`，只应部署在可信反向代理后面。
 
 ## 部署
 

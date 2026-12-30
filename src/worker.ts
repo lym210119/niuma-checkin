@@ -24,6 +24,7 @@ export default {
       db: database.db,
       auth,
       frontendOrigins: config.frontendOrigins,
+      adminEmails: config.adminEmails,
     });
     return app.fetch(request, env);
   },

@@ -20,7 +20,7 @@ export type { StorageLike };
 /**
  * 数据接口的本地存储实现（免注册本地模式）：
  * - 规则与记录存在 localStorage，键名见 LOCAL_STORAGE_KEYS；
- * - 状态 / 工时 / 薪资用与后端相同的 @shared 纯函数推导；
+ * - 状态 / 工时 / 工资用与后端相同的 @shared 纯函数推导；
  * - storage 可注入，便于测试。
  */
 export function createLocalProvider(storage?: StorageLike): DataProvider {

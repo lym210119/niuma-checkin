@@ -14,7 +14,7 @@ import {
 /**
  * 数据库表定义（Drizzle schema）。
  * 所有时间戳统一使用 timestamptz；金额 / 工时使用 numeric 避免浮点误差。
- * 对应迁移文件：src/db/migrations/0001_init.sql
+ * 对应迁移文件：src/db/migrations/0001_init.sql、0002_reservations.sql
  */
 
 /* ---------------- Better Auth 标准表（自托管，数据在自有 Postgres） ---------------- */
@@ -105,6 +105,14 @@ export const payrollRules = pgTable("payroll_rules", {
   holidays: jsonb("holidays").$type<string[]>().notNull().default([]),
   currency: text("currency").notNull().default("¥"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** 落地页早鸟预约名单（不带 user_id，不含账号数据） */
+export const reservations = pgTable("reservations", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  contact: text("contact").notNull().unique(),
+  name: text("name").notNull().default(""),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const attendanceRecords = pgTable(

@@ -13,7 +13,7 @@ import { authClient } from "@/auth/client";
 const links = [
   { href: "/", label: "打卡", icon: Clock },
   { href: "/attendance", label: "考勤", icon: ClipboardList },
-  { href: "/salary", label: "薪资", icon: Wallet },
+  { href: "/salary", label: "工资", icon: Wallet },
   { href: "/settings", label: "设置", icon: Settings },
 ];
 
@@ -41,7 +41,7 @@ export default function NavBar({ user }: { user: { name: string; email: string }
                 牛马打卡
               </span>
               <span className="hidden text-[10px] font-medium tracking-widest text-slate-400 sm:block">
-                ATTENDANCE · PAYROLL
+                打工人的工资核对本
               </span>
             </span>
           </Link>

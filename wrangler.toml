@@ -16,3 +16,5 @@ BETTER_AUTH_URL = "https://api.niuma.65style.eu.org"
 FRONTEND_ORIGIN = "https://niuma.65style.eu.org,https://niuma-checkin.pages.dev"
 # 可选：允许注册的邮箱白名单，逗号分隔；留空表示默认开放注册，配置后才只允许白名单邮箱
 SIGNUP_ALLOWED_EMAILS = ""
+# 可选：可导出预约名单的管理员邮箱，逗号分隔；留空表示无人可导出
+ADMIN_EMAILS = ""

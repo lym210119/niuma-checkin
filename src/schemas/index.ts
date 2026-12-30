@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidContact, normalizeContact } from "../lib/reservation";
 
 /** 日期 YYYY-MM-DD（必须是真实存在的日期） */
 export const dateSchema = z
@@ -117,6 +118,16 @@ export const importResultSchema = z.object({
   rulesImported: z.boolean(),
   imported: z.number(),
   skipped: z.number(),
+});
+
+/** 落地页预约：联系方式必填（邮箱或手机号），称呼选填 */
+export const reservationInputSchema = z.object({
+  contact: z
+    .string()
+    .max(100, "联系方式太长")
+    .transform(normalizeContact)
+    .refine(isValidContact, "请填写有效的邮箱或手机号"),
+  name: z.string().trim().max(50, "称呼太长").optional().default(""),
 });
 
 export type BackupImport = z.infer<typeof backupImportSchema>;

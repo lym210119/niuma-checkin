@@ -124,7 +124,7 @@ export default function SettingsForm() {
 
   return (
     <form onSubmit={(e) => void submit(e)} className="space-y-5">
-      <Section title="薪资标准" icon={Banknote} tone={tone.brand}>
+      <Section title="工资标准" icon={Banknote} tone={tone.brand}>
         <NumberField
           label="月基本工资（元）"
           value={rules.monthlyBaseSalary}

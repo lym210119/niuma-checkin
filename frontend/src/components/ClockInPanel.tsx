@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   LogIn,
   LogOut,
@@ -8,8 +8,10 @@ import {
 } from "lucide-react";
 import type { AttendanceRecord, PayrollRules, AttendanceStatus } from "@shared/types";
 import { defaultRules } from "@shared/defaults";
-import { nowHHmm, todayKey } from "@shared/dates";
+import { getDayType, nowHHmm, todayKey } from "@shared/dates";
+import { fmtMoney } from "@shared/format";
 import { safeStatusMeta } from "@shared/meta";
+import { estimateDayPay } from "@shared/payroll";
 import { errorMessage } from "@/data/http";
 import { useData } from "@/data/context";
 
@@ -77,6 +79,26 @@ export default function ClockInPanel({ onChanged }: Props) {
   }
 
   const meta = current ? safeStatusMeta(current.status) : null;
+  const todayDayType = getDayType(todayKey(), rules.holidays);
+
+  const todayEarned = useMemo(() => {
+    if (!current?.checkIn) return null;
+    return estimateDayPay(current, rules, time);
+  }, [current, rules, time]);
+
+  const todayEarnedText = loading
+    ? "--"
+    : fmtMoney(todayEarned ?? 0, rules.currency);
+
+  const todayEarnedNote = loading
+    ? "加载中…"
+    : todayEarned !== null
+      ? "按当前规则估算，不含全勤奖与固定扣除"
+      : todayDayType === "workday"
+        ? "今天还没上班打卡"
+        : todayDayType === "weekend"
+          ? "今天休息"
+          : "今天节假日休息";
 
   return (
     <section className="relative overflow-hidden rounded-4xl bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 text-white shadow-glow">
@@ -106,6 +128,14 @@ export default function ClockInPanel({ onChanged }: Props) {
           <div className="mt-1 text-5xl font-bold tabular-nums tracking-tight sm:text-6xl">
             {time}
           </div>
+        </div>
+
+        <div className="w-full max-w-md rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-center backdrop-blur-sm">
+          <div className="text-xs text-white/55">今天赚了多少</div>
+          <div className="mt-0.5 text-3xl font-bold tabular-nums tracking-tight">
+            {todayEarnedText}
+          </div>
+          <div className="mt-1 text-[11px] text-white/45">{todayEarnedNote}</div>
         </div>
 
         {meta && current && (

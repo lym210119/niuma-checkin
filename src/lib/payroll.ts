@@ -3,7 +3,7 @@ import type {
   PayrollRules,
   PayrollSummary,
 } from "./types";
-import { monthKeyOf, round2, round1 } from "./dates";
+import { getDayType, minutesOf, monthKeyOf, round2, round1 } from "./dates";
 
 /** 按月份汇总考勤并核算薪资 */
 export function summarize(
@@ -91,4 +91,52 @@ export function summarize(
       netPay,
     },
   };
+}
+
+/**
+ * 估算单日收入：未打卡返回 0；下班打卡后按最终记录计算；
+ * 上班中按当前时间估算，不含全勤奖与固定扣除，早退在下班打卡后结算。
+ */
+export function estimateDayPay(
+  record: AttendanceRecord | null,
+  rules: PayrollRules,
+  nowTime: string,
+): number {
+  if (!record?.checkIn) return 0;
+
+  if (record.checkOut) {
+    const summary = summarize([record], rules, monthKeyOf(record.date));
+    return round2(
+      summary.rates.hourlyRate * summary.hours.regular +
+        summary.breakdown.overtimePay -
+        summary.breakdown.attendanceDeduction -
+        summary.breakdown.absentDeduction,
+    );
+  }
+
+  const workedMinutes = minutesOf(nowTime) - minutesOf(record.checkIn);
+  if (workedMinutes <= 0) return 0;
+
+  const workedHours = workedMinutes / 60;
+  const dayType = getDayType(record.date, rules.holidays);
+  const hourlyRate = round2(
+    rules.monthlyBaseSalary / (rules.standardWorkdays * rules.standardHoursPerDay),
+  );
+
+  if (dayType === "holiday") {
+    return round2(workedHours * hourlyRate * rules.overtimeHolidayRate);
+  }
+  if (dayType === "weekend") {
+    return round2(workedHours * hourlyRate * rules.overtimeWeekendRate);
+  }
+
+  const regularHours = Math.min(workedHours, rules.standardHoursPerDay);
+  const overtimeHours = Math.max(workedHours - rules.standardHoursPerDay, 0);
+  const late =
+    minutesOf(record.checkIn) > minutesOf(rules.workStartTime) + rules.lateGraceMinutes;
+  return round2(
+    hourlyRate * regularHours +
+      hourlyRate * overtimeHours * rules.overtimeWeekdayRate -
+      (late ? rules.lateDeductionPerTime : 0),
+  );
 }

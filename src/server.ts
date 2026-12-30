@@ -21,6 +21,7 @@ const app = createApp({
   db: database.db,
   auth,
   frontendOrigins: config.frontendOrigins,
+  adminEmails: config.adminEmails,
 });
 
 serve({ fetch: app.fetch, port: config.port }, (info) => {

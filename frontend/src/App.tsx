@@ -8,6 +8,7 @@ import { createHttpProvider } from "@/data/http";
 import { createLocalProvider } from "@/data/local";
 import AttendancePage from "@/pages/AttendancePage";
 import ClockInPage from "@/pages/ClockInPage";
+import LandingPage from "@/pages/LandingPage";
 import LoginPage from "@/pages/LoginPage";
 import SalaryPage from "@/pages/SalaryPage";
 import SettingsPage from "@/pages/SettingsPage";
@@ -33,6 +34,7 @@ export default function App() {
 
   const mode: DataMode = session ? "cloud" : "local";
   const isLoginRoute = pathname === "/login";
+  const isLandingRoute = pathname === "/landing";
 
   return (
     <>
@@ -52,6 +54,10 @@ export default function App() {
             <LoginPage />
           </ErrorBoundary>
         )
+      ) : isLandingRoute ? (
+        <ErrorBoundary>
+          <LandingPage />
+        </ErrorBoundary>
       ) : (
         // key 随登录状态切换，强制页面重新加载对应数据源的数据
         <DataProviderScope key={mode} mode={mode} provider={providers[mode]}>
